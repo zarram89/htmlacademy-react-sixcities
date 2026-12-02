@@ -1,19 +1,29 @@
 import store from '../store';
 
 import type { Offer, Comment, City, SortName, User } from './types';
-import { AuthorizationStatus, SubmitStatus } from '../const';
+import { AuthorizationStatus, LoadStatus, SubmitStatus } from '../const';
 
+export type LoadRequest = {
+    status: LoadStatus;
+    requestId: string | null;
+};
 
 export type SiteData = {
     offers: Offer[];
-    isOffersLoading: boolean;
+    offersRequest: LoadRequest;
     offer: Offer | null;
-    isOfferLoading: boolean;
+    activeOfferId: Offer['id'] | null;
+    offerRequest: LoadRequest;
     favoriteOffers: Offer[];
-    isFavoriteOffersLoading: boolean;
+    favoriteOffersRequest: LoadRequest;
+    favoriteWriteRequests: Partial<Record<Offer['id'], string>>;
+    favoriteWritesDuringRead: Partial<Record<Offer['id'], true>>;
     nearbyOffers: Offer[];
+    nearbyRequest: LoadRequest;
     comments: Comment[];
+    commentsRequest: LoadRequest;
     commentStatus: SubmitStatus;
+    commentSubmitRequestId: string | null;
 };
 
 export type SiteProcess = {

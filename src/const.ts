@@ -83,6 +83,14 @@ export enum SubmitStatus {
   Rejected = 'REJECTED'
 }
 
+export enum LoadStatus {
+  Idle = 'IDLE',
+  Loading = 'LOADING',
+  Success = 'SUCCESS',
+  Error = 'ERROR',
+  NotFound = 'NOT_FOUND',
+}
+
 export const Comparator: {
   [key in SortName]: (a: Offer, b: Offer) => number;
 } = {

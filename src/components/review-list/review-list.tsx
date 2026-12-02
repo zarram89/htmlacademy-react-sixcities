@@ -13,7 +13,7 @@ type ReviewListProps = {
 
 const ReviewList = ({ reviews, isAuthorized, onSubmit, submitStatus }: ReviewListProps) => (
   <section className="property__reviews reviews">
-    {reviews.length > 0 && (
+    {reviews.length > 0 ? (
       <>
         <h2 className="reviews__title">
           Reviews · <span className="reviews__amount">{reviews.length}</span>
@@ -23,7 +23,7 @@ const ReviewList = ({ reviews, isAuthorized, onSubmit, submitStatus }: ReviewLis
             <Review key={review.id} {...review} />
           ))}
         </ul>
-      </>)}
+      </>) : <p>No reviews yet.</p>}
     {isAuthorized && <Form onSubmit={onSubmit} submitStatus={submitStatus} />}
   </section>
 );

@@ -4,7 +4,8 @@ import { Icon, Marker } from 'leaflet';
 import type { City, Location } from '../../types/types';
 
 import useMap from '../../hooks/useMap';
-import { CityLocation, URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../../const';
+import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../../const';
+import { isDemoMode } from '../../data-mode';
 
 import 'leaflet/dist/leaflet.css';
 
@@ -48,20 +49,18 @@ const Map = ({ city, locations, activeOffer, place = 'cities' }: MapProps): JSX.
         markers.push(marker);
       });
 
-      const { latitude: lat, longitude: lng,} = CityLocation[city.name];
-      map.setView({ lat, lng });
     }
 
     return () => {
-      if (map) {
-        markers.forEach((marker) => {
-          map.removeLayer(marker);
-        });
-      }
+      markers.forEach((marker) => marker.remove());
     };
-  }, [map, city, locations, activeOffer]);
+  }, [map, locations, activeOffer]);
 
-  return <section className={`${place}__map map`} ref={mapRef} />;
+  return (
+    <section className={`${place}__map map${isDemoMode ? ' map--demo' : ''}`} ref={mapRef} aria-label={`Map of ${city.name}`}>
+      {isDemoMode && <span className="map__demo-note">Sample locations · map tiles off</span>}
+    </section>
+  );
 };
 
 export default Map;

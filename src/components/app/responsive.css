@@ -1,0 +1,368 @@
+.locations__item .tabs__item {
+  color: inherit;
+}
+
+.locations__item .tabs__item--active {
+  color: #fff;
+}
+
+.places__sorting-select {
+  max-width: 100%;
+  margin-left: 6px;
+  padding: 5px 8px;
+  border: 1px solid #d6d6d6;
+  border-radius: 4px;
+  background-color: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.page :is(a, button, select, textarea, input):focus-visible,
+.form__rating-input:focus-visible + .form__rating-label {
+  outline: 2px solid #3069a6;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1143px) {
+  html,
+  body {
+    min-width: 0;
+  }
+
+  .container {
+    width: 100%;
+    padding-inline: clamp(16px, 4vw, 44px);
+  }
+
+  .page--main,
+  .page--login,
+  .page--favorites-empty {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .page__main--index,
+  .cities {
+    overflow: visible;
+  }
+
+  .header__wrapper {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 0;
+  }
+
+  .header__left {
+    min-width: 0;
+    flex-shrink: 1;
+    align-items: center;
+  }
+
+  .header__logo-link,
+  .header__nav,
+  .header__nav-item,
+  .header__demo-label {
+    margin-bottom: 0;
+  }
+
+  .header__nav {
+    margin-top: 0;
+    margin-left: 0;
+  }
+
+  .header__nav-link {
+    min-height: 44px;
+  }
+
+  .header__user-name,
+  .place-card__name {
+    overflow-wrap: anywhere;
+  }
+
+  .locations__list {
+    gap: 8px 16px;
+    padding: 12px 0 20px;
+  }
+
+  .locations__list .locations__item {
+    margin: 0;
+  }
+
+  .locations__list .tabs__item,
+  .places__sorting-select {
+    min-height: 44px;
+  }
+
+  .cities__places-container {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .cities__places {
+    width: auto;
+    margin: 0;
+    padding: 20px 0;
+    overflow: visible;
+  }
+
+  .cities__places-list,
+  .near-places__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cities__card,
+  .near-places__card {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .cities__card .place-card__image,
+  .near-places__card .place-card__image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 13 / 10;
+    object-fit: cover;
+  }
+
+  .place-card__bookmark-button,
+  .property__bookmark-button {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+  }
+
+  .cities__map,
+  .property__map {
+    width: 100%;
+    height: clamp(260px, 42vw, 460px);
+  }
+
+  .cities__right-section {
+    min-width: 0;
+  }
+
+  .cities__no-places {
+    width: auto;
+    padding-left: 0;
+  }
+
+  .cities__no-places::after {
+    content: none;
+  }
+
+  .cities__status-wrapper {
+    margin-top: clamp(32px, 10vh, 96px);
+  }
+
+  .page__main--index-empty .cities__right-section {
+    min-height: clamp(200px, 38vw, 400px);
+    background-position: center;
+    background-size: contain;
+  }
+
+  .property__gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: min(100%, 785px);
+    max-height: none;
+  }
+
+  .property__image-wrapper {
+    width: auto;
+    height: auto;
+    margin: 0;
+    aspect-ratio: 13 / 10;
+  }
+
+  .property__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .property__name-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .property__name {
+    min-width: 0;
+    padding: 0;
+    font-size: clamp(26px, 4vw, 38px);
+    overflow-wrap: anywhere;
+  }
+
+  .property__bookmark-button {
+    position: static;
+    flex: none;
+    margin: 0;
+  }
+
+  .property__features {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 24px;
+    margin-left: 0;
+  }
+
+  .property__feature {
+    margin-left: 0;
+  }
+
+  .reviews__form {
+    margin-right: 0;
+    padding-left: 0;
+  }
+
+  .reviews__textarea {
+    width: 100%;
+    min-height: 108px;
+  }
+
+  .reviews__button-wrapper {
+    gap: 12px;
+  }
+
+  .reviews__help {
+    width: auto;
+    margin-top: 0;
+  }
+
+  .reviews__submit {
+    flex: none;
+  }
+
+  .favorites__locations-items {
+    gap: 16px;
+  }
+
+  .favorites__locations {
+    width: auto;
+    margin-right: 0;
+  }
+
+  .favorites__places {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .favorites__card {
+    width: 100%;
+    max-width: 421px;
+  }
+
+  .favorites__status-wrapper {
+    width: min(100%, 420px);
+  }
+
+  .login {
+    width: 56%;
+    padding: clamp(32px, 12vh, 115px) 16px 32px 0;
+  }
+
+  .login::after {
+    content: none;
+  }
+
+  .login__form {
+    width: 100%;
+    max-width: 341px;
+  }
+
+  .locations--login {
+    padding: 32px 12px;
+  }
+}
+
+@media (max-width: 719px) {
+  .locations__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .locations__list .tabs__item {
+    width: 100%;
+    padding: 6px 3px;
+    font-size: 16px;
+  }
+
+  .cities__places-container {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .cities__right-section {
+    margin-bottom: 16px;
+  }
+
+  .property__gallery::before,
+  .property__gallery::after {
+    content: none;
+  }
+
+  .reviews__button-wrapper,
+  .favorites__locations-items,
+  .page__login-container {
+    flex-direction: column;
+  }
+
+  .reviews__submit {
+    width: 100%;
+  }
+
+  .favorites,
+  .favorites--empty {
+    padding-inline: 0;
+  }
+
+  .favorites__image-wrapper {
+    width: 34%;
+    min-width: 0;
+  }
+
+  .favorites__image-wrapper .place-card__image {
+    width: 100%;
+    height: auto;
+  }
+
+  .page--login {
+    background-image: none;
+  }
+
+  .login {
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .locations--login {
+    justify-content: flex-start;
+    padding: 0 0 32px;
+  }
+}
+
+@media (max-width: 479px) {
+  .cities__places-list,
+  .near-places__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header__demo-label {
+    margin-left: 12px;
+  }
+}

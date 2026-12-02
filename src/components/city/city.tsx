@@ -15,9 +15,14 @@ const City = ({ name, isActive, onClick }: CityProps): JSX.Element => {
 
   return (
     <li className="locations__item">
-      <div className={`locations__item-link tabs__item${isActive ? ' tabs__item--active' : ''}`} onClick={handleCityClick} role="button" tabIndex={0}>
+      <button
+        className={`button locations__item-link tabs__item${isActive ? ' tabs__item--active' : ''}`}
+        type="button"
+        onClick={handleCityClick}
+        aria-pressed={isActive}
+      >
         <span>{name}</span>
-      </div>
+      </button>
     </li>
   );
 };

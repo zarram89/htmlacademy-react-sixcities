@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400">
+  <title>Illustrated living room with a green sofa</title>
+  <rect width="520" height="400" fill="#e5ece5"/>
+  <path d="M0 280h520v120H0z" fill="#bc987c"/>
+  <path d="M18 329h480M0 370h520M126 284l-65 116m311-116 74 116" stroke="#aa8069" stroke-width="2"/>
+  <rect x="45" y="39" width="196" height="154" rx="16" fill="#32515b"/>
+  <rect x="54" y="48" width="178" height="136" rx="10" fill="#b9dce3"/>
+  <path d="M54 149l48-38 49 30 39-46 42 55v34H54z" fill="#80a8a8"/>
+  <circle cx="189" cy="83" r="19" fill="#fff2c0"/>
+  <path d="M143 49v135M55 108h176" stroke="#f8f9ec" stroke-width="5"/>
+  <path d="M353 170v133m-32 0h65" stroke="#5c584b" stroke-width="6" stroke-linecap="round"/>
+  <path d="M330 122h46l21 55h-88z" fill="#dfae6e"/>
+  <ellipse cx="273" cy="341" rx="199" ry="42" fill="#d8c9ac"/>
+  <rect x="123" y="204" width="200" height="85" rx="25" fill="#3f716d"/>
+  <rect x="104" y="238" width="236" height="68" rx="21" fill="#528982"/>
+  <path d="M140 274h165m-83-31v30" stroke="#366966" stroke-width="4"/>
+  <rect x="138" y="222" width="39" height="41" rx="10" fill="#efb482" transform="rotate(-12 157 242)"/>
+  <path d="M126 302v15m188-15v15" stroke="#644b3b" stroke-width="7"/>
+  <ellipse cx="322" cy="331" rx="78" ry="19" fill="#986344"/>
+  <ellipse cx="322" cy="324" rx="78" ry="18" fill="#d49d70"/>
+  <path d="M283 340l-8 24m86-24 8 24" stroke="#79523e" stroke-width="5"/>
+  <rect x="302" y="317" width="37" height="9" rx="2" fill="#e8dac6"/>
+  <circle cx="357" cy="321" r="8" fill="#34525b"/>
+  <path d="M457 267c-4-46-24-49-26-81 22 12 31 32 30 68 4-26 13-42 26-47 1 23-7 43-24 61" fill="#638474"/>
+  <path d="M438 264h45l-8 37h-29z" fill="#9c6150"/>
+</svg>

@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { fetchFavoriteOffers } from '../../store/action';
 import { getFavoriteOffers, getFavoriteOffersStatus } from '../../store/site-data/selectors';
 import type { Offer } from '../../types/types';
+import { logoUrl } from '../../demo/media';
 
 const Favorites = (): JSX.Element => {
   const dispatch = useAppDispatch();
@@ -65,7 +66,7 @@ const Favorites = (): JSX.Element => {
       </main>
       <footer className="footer container">
         <Link className="footer__logo-link" to={AppRoute.Root}>
-          <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width={64} height={33} />
+          <img className="footer__logo" src={logoUrl} alt="6 cities logo" width={64} height={33} />
         </Link>
       </footer>
     </>

@@ -16,9 +16,8 @@ const REQUEST_TIMEOUT = 5000;
 
 export const createAPI = (): AxiosInstance => {
   const api = axios.create({
-    baseURL: BACKEND_URL,
     timeout: REQUEST_TIMEOUT,
-    ...(isDemoMode ? { adapter: createDemoAdapter() } : {}),
+    ...(isDemoMode ? { adapter: createDemoAdapter() } : { baseURL: BACKEND_URL }),
   });
 
   api.interceptors.request.use(

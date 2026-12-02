@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520">
+  <title>Imaginary canal neighborhood</title>
+  <rect width="600" height="520" fill="#dce9ec"/>
+  <circle cx="438" cy="123" r="57" fill="#f6d4a3"/>
+  <path d="M0 360h600v160H0z" fill="#83acb7"/>
+  <path d="M0 405q65-27 118 0t114 0 120 0 124 0 124 0m-600 52q65-27 118 0t114 0 120 0 124 0 124 0m-600 47q65-27 118 0t114 0 120 0 124 0 124 0" fill="none" stroke="#c1d9d9" stroke-width="4"/>
+  <path d="M44 350V237l77-50 77 50v113" fill="#b97561"/>
+  <path d="M206 350V169l67-57 65 57v181" fill="#627d85"/>
+  <path d="M345 350V223l73-53 74 53v127" fill="#d29e78"/>
+  <path d="M500 350V255l50-34 50 34v95" fill="#829592"/>
+  <path d="M78 256h24v31H78zm64 0h24v31h-24zm89-70h25v32h-25zm56 0h25v32h-25zm-56 65h25v32h-25zm56 0h25v32h-25zm81-17h25v31h-25zm70 0h25v31h-25zm81 35h25v30h-25zm41 0h25v30h-25z" fill="#f8eacb"/>
+  <path d="M103 302h33v48h-33zm155-5h33v53h-33zm141 2h33v51h-33z" fill="#52636d"/>
+  <path d="M0 345h600v24H0z" fill="#d0b79e"/>
+  <path d="M40 344c150 0 146-78 259-78s112 78 260 78" fill="none" stroke="#f0dabf" stroke-width="9"/>
+</svg>

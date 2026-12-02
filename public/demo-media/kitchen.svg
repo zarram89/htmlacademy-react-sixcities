@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400">
+  <title>Illustrated kitchen with warm cabinets</title>
+  <rect width="520" height="400" fill="#f0e6d6"/>
+  <path d="M0 285h520v115H0z" fill="#a68c86"/>
+  <path d="M0 330h520m-520 44h520m138-86-33 112m269-112 38 112" stroke="#937771" stroke-width="2"/>
+  <rect x="34" y="140" width="454" height="91" rx="12" fill="#f6eee1"/>
+  <path d="M40 155h440m-440 22h440m-440 23h440M75 144v79m100-79v79m100-79v79m100-79v79m75-79v79" stroke="#e0cbbb" stroke-width="2"/>
+  <rect x="55" y="60" width="146" height="65" rx="9" fill="#b9745c"/>
+  <path d="M128 62v60m-18-12h9m18 0h9" stroke="#875746" stroke-width="3" stroke-linecap="round"/>
+  <rect x="301" y="47" width="127" height="112" rx="12" fill="#455f67"/>
+  <rect x="309" y="55" width="111" height="96" rx="7" fill="#afd4de"/>
+  <path d="M310 129l38-26 21 13 26-30 25 43v22H310z" fill="#79a6ac"/>
+  <path d="M363 55v96m-54-47h111" stroke="#e1eeea" stroke-width="4"/>
+  <rect x="34" y="222" width="454" height="71" rx="11" fill="#677c71"/>
+  <rect x="29" y="216" width="465" height="14" rx="7" fill="#a58a76"/>
+  <path d="M120 230v61m85-61v61m90-61v61m90-61v61" stroke="#506457" stroke-width="3"/>
+  <path d="M65 242h26m67 0h26m57 0h26m67 0h26m63 0h26" stroke="#d6cdad" stroke-width="3" stroke-linecap="round"/>
+  <rect x="199" y="244" width="104" height="49" rx="8" fill="#526068"/>
+  <rect x="211" y="254" width="80" height="27" rx="6" fill="#879ea3"/>
+  <path d="M145 215v-23a13 13 0 0 1 26 0v3" fill="none" stroke="#45616a" stroke-width="5"/>
+  <rect x="335" y="191" width="30" height="25" rx="6" fill="#d49473"/>
+  <circle cx="350" cy="186" r="14" fill="#759380"/>
+  <ellipse cx="293" cy="345" rx="163" ry="34" fill="#c5abb2"/>
+  <path d="M192 321l-12 49m184-49 12 49" stroke="#775e51" stroke-width="8"/>
+  <ellipse cx="279" cy="320" rx="113" ry="23" fill="#a16951"/>
+  <ellipse cx="279" cy="313" rx="113" ry="22" fill="#d29a76"/>
+  <path d="M251 310q28 26 56 0z" fill="#fce9d4"/>
+  <circle cx="265" cy="309" r="9" fill="#dc965d"/>
+  <circle cx="287" cy="307" r="10" fill="#ba7959"/>
+</svg>

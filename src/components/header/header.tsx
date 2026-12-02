@@ -6,6 +6,7 @@ import { getFavoriteOffers } from '../../store/site-data/selectors';
 import { getIsAuthorized, getUser } from '../../store/user-process/selectors';
 import { logoutUser } from '../../store/action';
 import { isDemoMode } from '../../data-mode';
+import { logoUrl } from '../../demo/media';
 
 
 const Header = () => {
@@ -38,7 +39,7 @@ const Header = () => {
               <Link className="header__logo-link header__logo-link--active" to={AppRoute.Root}>
                 <img
                   className="header__logo"
-                  src="img/logo.svg"
+                  src={logoUrl}
                   alt="6 cities logo"
                   width="81"
                   height="41"

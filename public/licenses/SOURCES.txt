@@ -1,0 +1,22 @@
+Six Cities public demo
+
+The interiors, street scene, fictional avatars, wordmark, pins, and empty-state
+illustration in demo-media/ were created for this demo with assistance from Codex.
+The artwork is illustrative and does not depict actual listings or people.
+The rating star in demo-media/layout.css and src/components/form/form.tsx,
+and the bookmark icon in src/components/bookmark/bookmark.tsx, were created
+with assistance from Codex to replace references to the starter SVG sprite.
+
+Rubik 2.000 Regular, Medium, and Bold are the unmodified WOFF2 files distributed
+under the SIL Open Font License 1.1. See Rubik-OFL.txt.
+Source and copyright notice
+https://github.com/google/fonts/blob/096e136d61e4e0cf9aff11d38eb2cc73c07381b1/ofl/rubik/OFL.txt
+
+Leaflet 1.8.0, including its distributed UI resources, is licensed under BSD-2-Clause.
+See Leaflet-BSD-2-Clause.txt and the bundled JavaScript notices.
+Source
+https://github.com/Leaflet/Leaflet/tree/v1.8.0
+
+The original application was independently implemented by the repository owner
+as an HTML Academy React course project.
+https://htmlacademy.ru/intensive/react/18

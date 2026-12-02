@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 92">
+  <title>Empty shelf</title>
+  <rect x="10" y="9" width="100" height="74" rx="20" fill="#e1ebf5"/>
+  <path d="M30 50h60l-9 23H39z" fill="#7c9bb8"/>
+  <path d="M37 48l9-17h28l9 17m-18-5h-10" stroke="#3b5d80" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M30 50h60" stroke="#3b5d80" stroke-width="4" stroke-linecap="round"/>
+</svg>

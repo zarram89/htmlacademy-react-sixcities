@@ -14,6 +14,7 @@ import { getIsAuthorized } from '../../store/user-process/selectors';
 import { getActiveOfferId, getOfferStatus, getNearbyOffers, getNearbyStatus, getOffer, selectComments, getCommentsStatus, getCommentStatus } from '../../store/site-data/selectors';
 import Bookmark from '../../components/bookmark/bookmark';
 import { AppRoute, LoadStatus } from '../../const';
+import { isDemoMode } from '../../data-mode';
 
 const PropertyDetails = ({ offerId }: { offerId: number }): JSX.Element => {
   const dispatch = useAppDispatch();
@@ -64,9 +65,9 @@ const PropertyDetails = ({ offerId }: { offerId: number }): JSX.Element => {
         <section className="property">
           <div className="property__gallery-container container">
             <div className="property__gallery">
-              {images.map((image) => (
+              {images.map((image, index) => (
                 <div key={image} className="property__image-wrapper">
-                  <img className="property__image" src={image} alt="Studio" />
+                  <img className="property__image" src={image} alt={`${isDemoMode ? 'Illustration' : 'Photo'} ${index + 1} of ${title}`} />
                 </div>
               ))}
             </div>
@@ -107,7 +108,7 @@ const PropertyDetails = ({ offerId }: { offerId: number }): JSX.Element => {
                 <span className="property__price-text">&nbsp;night</span>
               </div>
               <div className="property__inside">
-                <h2 className="property__inside-title">What`&apos;s inside</h2>
+                <h2 className="property__inside-title">What&apos;s inside</h2>
                 {goods.length > 0 && (
                   <ul className="property__inside-list">
                     {goods.map((good) => (

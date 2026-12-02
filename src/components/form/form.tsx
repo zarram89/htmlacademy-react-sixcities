@@ -62,8 +62,8 @@ const Form = ({ onSubmit, submitStatus }: FormProps) => {
               className="reviews__rating-label form__rating-label"
             >
               <span className="visually-hidden">{STARS_COUNT - i} out of {STARS_COUNT} stars</span>
-              <svg className="form__star-image" width={37} height={33}>
-                <use xlinkHref="#icon-star" />
+              <svg className="form__star-image" width={37} height={33} viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 3 6.4 7 .9-5.1 4.8 1.3 7L12 17.7l-6.2 3.4 1.3-7L2 9.3l7-.9Z" />
               </svg>
             </label>
           </Fragment>

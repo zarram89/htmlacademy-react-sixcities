@@ -23,7 +23,9 @@ const useMap = (
 
     const instance = new Map(mapRef.current);
 
-    if (!isDemoMode) {
+    if (isDemoMode) {
+      instance.attributionControl.remove();
+    } else {
       instance.addLayer(new TileLayer(MapSettings.TILE_LAYER, {
         attribution: MapSettings.ATTRIBUTION,
       }));

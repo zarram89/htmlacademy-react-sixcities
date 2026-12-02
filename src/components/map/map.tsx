@@ -6,6 +6,7 @@ import type { City, Location } from '../../types/types';
 import useMap from '../../hooks/useMap';
 import { URL_MARKER_CURRENT, URL_MARKER_DEFAULT } from '../../const';
 import { isDemoMode } from '../../data-mode';
+import { demoMedia } from '../../demo/media';
 
 import 'leaflet/dist/leaflet.css';
 
@@ -17,13 +18,13 @@ type MapProps = {
 };
 
 const defaultCustomIcon = new Icon({
-  iconUrl: URL_MARKER_DEFAULT,
+  iconUrl: isDemoMode ? demoMedia.pin : URL_MARKER_DEFAULT,
   iconSize: [40, 40],
   iconAnchor: [20, 40]
 });
 
 const currentCustomIcon = new Icon({
-  iconUrl: URL_MARKER_CURRENT,
+  iconUrl: isDemoMode ? demoMedia.activePin : URL_MARKER_CURRENT,
   iconSize: [40, 40],
   iconAnchor: [20, 40]
 });

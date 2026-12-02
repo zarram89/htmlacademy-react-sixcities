@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <title>Demo guest avatar</title>
+  <rect width="80" height="80" rx="26" fill="#dce7f7"/>
+  <circle cx="40" cy="30" r="12" fill="#557aab"/>
+  <path d="M18 62c2-13 11-21 22-21s20 8 22 21" fill="#557aab"/>
+  <path d="M35 54h10" stroke="#e3edfc" stroke-width="3" stroke-linecap="round"/>
+</svg>

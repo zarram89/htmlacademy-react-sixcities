@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 400">
+  <title>Illustrated studio with a reading nook</title>
+  <rect width="520" height="400" fill="#dce6f1"/>
+  <path d="M0 279h520v121H0z" fill="#b39382"/>
+  <path d="M0 323h520M0 368h520M127 284l-48 116m286-116 62 116" stroke="#9d7b6b" stroke-width="2"/>
+  <rect x="260" y="42" width="189" height="169" rx="18" fill="#374961"/>
+  <rect x="268" y="50" width="173" height="153" rx="12" fill="#abc9de"/>
+  <path d="M268 176l33-24 46 19 39-40 55 25v47H268z" fill="#7296b1"/>
+  <path d="M356 51v151m-87-77h171" stroke="#f0ece8" stroke-width="6"/>
+  <circle cx="396" cy="83" r="17" fill="#f9eca8"/>
+  <rect x="48" y="84" width="121" height="130" rx="10" fill="#65758d"/>
+  <rect x="55" y="91" width="107" height="116" rx="6" fill="#ebe7df"/>
+  <path d="M55 173h107m-107-39h107" stroke="#65758d" stroke-width="5"/>
+  <path d="M64 132v-28h12v28m9 0v-32h10v32m7 0 11-30 10 4-9 26m19 36v-26h10v26" fill="#c4776b"/>
+  <ellipse cx="278" cy="340" rx="174" ry="35" fill="#b6a4be"/>
+  <rect x="215" y="205" width="130" height="91" rx="25" fill="#586f9a"/>
+  <path d="M199 255a18 18 0 0 1 36 0v16h90v-16a18 18 0 0 1 36 0v36a18 18 0 0 1-18 18H217a18 18 0 0 1-18-18z" fill="#768bb4"/>
+  <rect x="250" y="232" width="53" height="31" rx="9" fill="#e9a875" transform="rotate(8 277 247)"/>
+  <path d="M216 307v20m128-20v20" stroke="#604c48" stroke-width="7"/>
+  <rect x="89" y="263" width="93" height="13" rx="6" fill="#a8785b"/>
+  <path d="M106 274l-7 45m58-45 8 45" stroke="#6d5348" stroke-width="6"/>
+  <path d="M131 222v40m-19 0h38" stroke="#514f66" stroke-width="4"/>
+  <path d="M115 204h32l13 26h-58z" fill="#dfb574"/>
+  <path d="M416 290c-2-27-17-37-23-56 24 9 28 23 29 47 4-25 13-41 24-46 0 20-6 44-20 57" fill="#6e8b81"/>
+  <path d="M400 284h42l-8 42h-26z" fill="#b07774"/>
+</svg>

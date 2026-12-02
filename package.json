@@ -18,6 +18,8 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "build:demo": "node scripts/build-public-demo.cjs",
+    "verify:demo": "node scripts/verify-public-demo.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "lint": "eslint --ext .tsx --ext .ts src/"

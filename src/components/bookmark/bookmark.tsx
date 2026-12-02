@@ -43,8 +43,8 @@ const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
       type="button"
       disabled={isDisabled}
     >
-      <svg className="place-card__bookmark-icon" width={place === 'property' ? 31 : 18} height={place === 'property' ? 33 : 19}>
-        <use xlinkHref="#icon-bookmark"></use>
+      <svg className="place-card__bookmark-icon" width={place === 'property' ? 31 : 18} height={place === 'property' ? 33 : 19} viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
       </svg>
       <span className="visually-hidden">{isSaved ? 'From' : 'To'} bookmarks</span>
     </button>

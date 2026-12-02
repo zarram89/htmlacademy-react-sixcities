@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 
-import { AppRoute, AuthorizationStatus, StoreSlice } from '../../const';
+import { AppRoute, AuthorizationStatus, LoadStatus, StoreSlice } from '../../const';
 import type { Offer } from '../../types/types';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { postFavorite } from '../../store/action';
+import { getFavoriteOffersStatus } from '../../store/site-data/selectors';
 import { getAuthorizationStatus } from '../../store/user-process/selectors';
 
 type BookmarkProps = {
@@ -16,8 +17,11 @@ const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const auth = useAppSelector(getAuthorizationStatus);
+  const favoritesStatus = useAppSelector(getFavoriteOffersStatus);
   const isSaving = useAppSelector((state) => Boolean(state[StoreSlice.SiteData].favoriteWriteRequests[id]));
   const isSaved = isActive && auth === AuthorizationStatus.Auth;
+  const isDisabled = isSaving || auth === AuthorizationStatus.Unknown ||
+    (auth === AuthorizationStatus.Auth && favoritesStatus !== LoadStatus.Success);
 
   const handleButtonClick = () => {
     if (auth === AuthorizationStatus.NoAuth) {
@@ -37,7 +41,7 @@ const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
       className={`${place}__bookmark-button button${isSaved ? ` ${place}__bookmark-button--active` : ''
       }`}
       type="button"
-      disabled={isSaving || auth === AuthorizationStatus.Unknown}
+      disabled={isDisabled}
     >
       <svg className="place-card__bookmark-icon" width={place === 'property' ? 31 : 18} height={place === 'property' ? 33 : 19}>
         <use xlinkHref="#icon-bookmark"></use>

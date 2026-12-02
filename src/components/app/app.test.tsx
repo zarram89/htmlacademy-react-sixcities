@@ -6,9 +6,10 @@ import MockAdapter from 'axios-mock-adapter';
 
 import App from './app';
 import history from '../../history';
-import { ApiRoute, AppRoute, AuthorizationStatus, cities, CityLocation, Sorting, StoreSlice } from '../../const';
+import { ApiRoute, AppRoute, AuthorizationStatus, cities, CityLocation, LoadStatus, Sorting, StoreSlice } from '../../const';
 import { createAPI } from '../../api';
 import { capitalize } from '../../utils';
+import { siteData } from '../../store/site-data/site-data';
 
 const user = {
   id: 1,
@@ -76,14 +77,16 @@ const store = mockStore({
     }
   },
   [StoreSlice.SiteData]: {
+    ...siteData.reducer(undefined, { type: 'INIT' }),
     offers,
-    isOffersLoading: false,
+    offersRequest: { status: LoadStatus.Success, requestId: 'offers' },
     offer: offers[0],
-    isOfferLoading: false,
+    activeOfferId: 1,
+    offerRequest: { status: LoadStatus.Success, requestId: 'offer' },
     favoriteOffers: offers,
-    isFavoriteOffersLoading: false,
-    nearbyOffers: [],
+    favoriteOffersRequest: { status: LoadStatus.Success, requestId: 'favorite' },
     comments,
+    commentsRequest: { status: LoadStatus.Success, requestId: 'comments' },
   },
 });
 

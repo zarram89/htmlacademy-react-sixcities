@@ -1,5 +1,5 @@
-import { useParams } from 'react-router-dom';
-import { useEffect } from 'react';
+import { Navigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 
 import ReviewList from '../../components/review-list/review-list';
 import Map from '../../components/map/map';
@@ -7,44 +7,51 @@ import Card from '../../components/card/card';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { fetchOffer, fetchNearbyOffers, fetchComments, postComment } from '../../store/action';
 import Spinner from '../../components/spinner/spinner';
+import RequestError from '../../components/request-error/request-error';
 import { capitalize, getStarsWidth, pluralize } from '../../utils';
 import { CommentAuth } from '../../types/types';
 import { getIsAuthorized } from '../../store/user-process/selectors';
-import { getIsOfferLoading, getNearbyOffers, getOffer, selectComments, getCommentStatus } from '../../store/site-data/selectors';
+import { getActiveOfferId, getOfferStatus, getNearbyOffers, getNearbyStatus, getOffer, selectComments, getCommentsStatus, getCommentStatus } from '../../store/site-data/selectors';
 import Bookmark from '../../components/bookmark/bookmark';
+import { AppRoute, LoadStatus } from '../../const';
 
-const Property = (): JSX.Element | null => {
-  const params = useParams();
+const PropertyDetails = ({ offerId }: { offerId: number }): JSX.Element => {
   const dispatch = useAppDispatch();
   const isAuthorized = useAppSelector(getIsAuthorized);
-  const isOfferLoading = useAppSelector(getIsOfferLoading);
+  const activeOfferId = useAppSelector(getActiveOfferId);
+  const offerStatus = useAppSelector(getOfferStatus);
   const offer = useAppSelector(getOffer);
   const nearbyOffers = useAppSelector(getNearbyOffers);
+  const nearbyStatus = useAppSelector(getNearbyStatus);
   const comments = useAppSelector(selectComments);
+  const commentsStatus = useAppSelector(getCommentsStatus);
   const commentStatus = useAppSelector(getCommentStatus);
+  const [hasRequested, setHasRequested] = useState(false);
 
-  useEffect(() => {
-    const { id } = params;
-    if (id) {
-      const parsedId = Number(id);
-      dispatch(fetchOffer(parsedId));
-      dispatch(fetchNearbyOffers(parsedId));
-      dispatch(fetchComments(parsedId));
-    }
-  }, [params, dispatch]);
+  const loadProperty = useCallback(() => {
+    dispatch(fetchOffer(offerId));
+    dispatch(fetchNearbyOffers(offerId));
+    dispatch(fetchComments(offerId));
+    setHasRequested(true);
+  }, [dispatch, offerId]);
 
+  useEffect(loadProperty, [loadProperty]);
 
-  if (isOfferLoading) {
-    return <Spinner />;
+  if (!hasRequested || activeOfferId !== offerId || offerStatus === LoadStatus.Loading) {
+    return <main><Spinner message="Loading this place…" /></main>;
   }
 
-  if (!offer) {
-    return null;
+  if (offerStatus === LoadStatus.NotFound) {
+    return <Navigate to={AppRoute.NotFound} replace />;
+  }
+
+  if (offerStatus === LoadStatus.Error || !offer) {
+    return <main><RequestError message="Could not load this place." onRetry={loadProperty} /></main>;
   }
 
   const { id, images, isPremium, isFavorite, title, rating, type, bedrooms, maxAdults, price, goods, host, description, city, location } = offer;
 
-  const locations = nearbyOffers.map(({ id: nearbyId, location: nearbyLocation, }) => ({ id: nearbyId, ...nearbyLocation }));
+  const locations = nearbyOffers.map(({ id: nearbyId, location: nearbyLocation }) => ({ id: nearbyId, ...nearbyLocation }));
   locations.push({ id, ...location });
 
   const onFormSubmit = (formData: Omit<CommentAuth, 'id'>) => {
@@ -128,7 +135,13 @@ const Property = (): JSX.Element | null => {
                   </p>
                 </div>
               </div>
-              <ReviewList reviews={comments} isAuthorized={isAuthorized} onSubmit={onFormSubmit} submitStatus={commentStatus} />
+              {commentsStatus === LoadStatus.Error && (
+                <RequestError message="Could not load reviews." onRetry={() => dispatch(fetchComments(offerId))} />
+              )}
+              {(commentsStatus === LoadStatus.Idle || commentsStatus === LoadStatus.Loading) && <Spinner message="Loading reviews…" />}
+              {commentsStatus === LoadStatus.Success && (
+                <ReviewList reviews={comments} isAuthorized={isAuthorized} onSubmit={onFormSubmit} submitStatus={commentStatus} />
+              )}
             </div>
           </div>
           <Map city={city} locations={locations} activeOffer={id} place="property" />
@@ -136,6 +149,11 @@ const Property = (): JSX.Element | null => {
         <div className="container">
           <section className="near-places places">
             <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            {nearbyStatus === LoadStatus.Error && (
+              <RequestError message="Could not load nearby places." onRetry={() => dispatch(fetchNearbyOffers(offerId))} />
+            )}
+            {(nearbyStatus === LoadStatus.Idle || nearbyStatus === LoadStatus.Loading) && <Spinner message="Loading nearby places…" />}
+            {nearbyStatus === LoadStatus.Success && nearbyOffers.length === 0 && <p className="request-state">No nearby places found.</p>}
             <div className="near-places__list places__list">
               {nearbyOffers.map((nearbyOffer) => <Card key={nearbyOffer.id} {...nearbyOffer} classPrefix="near-places" />)}
             </div>
@@ -144,6 +162,17 @@ const Property = (): JSX.Element | null => {
       </main>
     </div>
   );
+};
+
+const Property = (): JSX.Element => {
+  const { id } = useParams();
+  const offerId = Number(id);
+
+  if (!Number.isSafeInteger(offerId) || offerId < 1) {
+    return <Navigate to={AppRoute.NotFound} replace />;
+  }
+
+  return <PropertyDetails key={offerId} offerId={offerId} />;
 };
 
 export default Property;

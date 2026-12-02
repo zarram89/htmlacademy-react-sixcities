@@ -1,12 +1,18 @@
+import { Link } from 'react-router-dom';
+
 import Card from '../../components/card/card';
 import FavoritesEmpty from '../../components/favorites-empty/favorites-empty';
+import RequestError from '../../components/request-error/request-error';
 import Spinner from '../../components/spinner/spinner';
-import { useAppSelector } from '../../hooks';
-import { getFavoriteOffers, getIsFavoriteOffersLoading } from '../../store/site-data/selectors';
+import { AppRoute, LoadStatus } from '../../const';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { fetchFavoriteOffers } from '../../store/action';
+import { getFavoriteOffers, getFavoriteOffersStatus } from '../../store/site-data/selectors';
 import type { Offer } from '../../types/types';
 
 const Favorites = (): JSX.Element => {
-  const isFavoriteOffersLoading = useAppSelector(getIsFavoriteOffersLoading);
+  const dispatch = useAppDispatch();
+  const status = useAppSelector(getFavoriteOffersStatus);
   const favoriteOffers = useAppSelector(getFavoriteOffers);
 
   const groupedOffersByCity = favoriteOffers.reduce<{ [key: string ]: Offer[] }>((acc, curr) => {
@@ -23,8 +29,12 @@ const Favorites = (): JSX.Element => {
     return acc;
   }, {});
 
-  if (isFavoriteOffersLoading) {
-    return <Spinner />;
+  if (status === LoadStatus.Idle || status === LoadStatus.Loading) {
+    return <main><Spinner message="Loading saved places…" /></main>;
+  }
+
+  if (status === LoadStatus.Error) {
+    return <main><RequestError message="Could not load saved places." onRetry={() => dispatch(fetchFavoriteOffers())} /></main>;
   }
 
   return (
@@ -54,9 +64,9 @@ const Favorites = (): JSX.Element => {
           </div>)}
       </main>
       <footer className="footer container">
-        <a className="footer__logo-link" href="main.html">
+        <Link className="footer__logo-link" to={AppRoute.Root}>
           <img className="footer__logo" src="img/logo.svg" alt="6 cities logo" width={64} height={33} />
-        </a>
+        </Link>
       </footer>
     </>
   );

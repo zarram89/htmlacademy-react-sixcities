@@ -1,45 +1,57 @@
-import { useEffect, useState, useRef, MutableRefObject } from 'react';
-import { Map, TileLayer } from 'leaflet';
+import { renderHook } from '@testing-library/react';
+import { Map as LeafletMap, TileLayer } from 'leaflet';
 
+import { CityLocation } from '../const';
 import type { City } from '../types/types';
+import useMap from './useMap';
 
-const MapSettings = {
-  TILE_LAYER: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  ATTRIBUTION: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-};
+jest.mock('leaflet', () => ({ Map: jest.fn(), TileLayer: jest.fn() }));
 
-const useMap = (
-  mapRef: MutableRefObject<HTMLElement | null>,
-  city: City
-): Map | null => {
-  const [map, setMap] = useState<Map | null>(null);
-  const isRenderedRef = useRef<boolean>(false);
+const paris: City = { name: 'Paris', location: CityLocation.Paris };
+const amsterdam: City = { name: 'Amsterdam', location: CityLocation.Amsterdam };
+const map = { addLayer: jest.fn(), setView: jest.fn(), remove: jest.fn() };
 
-  useEffect(() => {
-    if (mapRef.current !== null && !isRenderedRef.current) {
-      const instance = new Map(mapRef.current, {
-        center: {
-          lat: city.location.latitude,
-          lng: city.location.longitude,
-        },
-        zoom: city.location.zoom,
-      });
+describe('Hook: useMap', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (LeafletMap as unknown as jest.Mock).mockImplementation(() => map);
+  });
 
-      const layer = new TileLayer(
-        MapSettings.TILE_LAYER,
-        {
-          attribution: MapSettings.ATTRIBUTION,
-        }
-      );
+  it('does not create a map without a container', () => {
+    const { result } = renderHook(() => useMap({ current: null }, paris));
 
-      instance.addLayer(layer);
+    expect(result.current).toBeNull();
+    expect(LeafletMap).not.toHaveBeenCalled();
+  });
 
-      setMap(instance);
-      isRenderedRef.current = true;
-    }
-  }, [mapRef, map, city]);
+  it('creates the map in the provided container, adds tiles and sets its view', () => {
+    const ref = { current: document.createElement('section') };
+    const { result } = renderHook(() => useMap(ref, paris));
 
-  return map;
-};
+    expect(LeafletMap).toHaveBeenCalledWith(ref.current);
+    expect(TileLayer).toHaveBeenCalledWith(expect.stringContaining('cartocdn.com'), expect.objectContaining({
+      attribution: expect.stringContaining('OpenStreetMap'),
+    }));
+    expect(map.addLayer).toHaveBeenCalledWith(expect.any(TileLayer));
+    expect(map.setView).toHaveBeenCalledWith({
+      lat: paris.location.latitude,
+      lng: paris.location.longitude,
+    }, paris.location.zoom);
+    expect(result.current).toBe(map);
+  });
 
-export default useMap;
+  it('recenters the same map when the city changes and removes it on unmount', () => {
+    const ref = { current: document.createElement('section') };
+    const { rerender, unmount } = renderHook(({ city }) => useMap(ref, city), { initialProps: { city: paris } });
+
+    rerender({ city: amsterdam });
+    expect(LeafletMap).toHaveBeenCalledTimes(1);
+    expect(map.setView).toHaveBeenLastCalledWith({
+      lat: amsterdam.location.latitude,
+      lng: amsterdam.location.longitude,
+    }, amsterdam.location.zoom);
+
+    unmount();
+    expect(map.remove).toHaveBeenCalledTimes(1);
+  });
+});

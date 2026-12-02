@@ -61,6 +61,7 @@ const Form = ({ onSubmit, submitStatus }: FormProps) => {
               htmlFor={`${STARS_COUNT - i}-stars`}
               className="reviews__rating-label form__rating-label"
             >
+              <span className="visually-hidden">{STARS_COUNT - i} out of {STARS_COUNT} stars</span>
               <svg className="form__star-image" width={37} height={33}>
                 <use xlinkHref="#icon-star" />
               </svg>
@@ -77,6 +78,7 @@ const Form = ({ onSubmit, submitStatus }: FormProps) => {
         onChange={handleTextareaChange}
         disabled={isSubmiting}
       />
+      {submitStatus === SubmitStatus.Rejected && <p role="alert">Could not submit your review. Please try again.</p>}
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
             To submit review please make sure to set{' '}

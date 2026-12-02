@@ -9,14 +9,17 @@ import Map from '../map/map';
 import SortingList from '../sorting-list/sorting-list';
 import Spinner from '../spinner/spinner';
 import { getCity, getSorting } from '../../store/site-process/selectors';
-import { getIsOffersLoading, selectOffers } from '../../store/site-data/selectors';
+import { getOffersStatus, selectOffers } from '../../store/site-data/selectors';
 import CardListEmpty from '../card-list-empty/card-list-empty';
+import RequestError from '../request-error/request-error';
+import { LoadStatus } from '../../const';
+import { fetchOffers } from '../../store/action';
 
 const CardList = (): JSX.Element => {
   const dispatch = useAppDispatch();
   const activeSorting = useAppSelector(getSorting);
   const activeCity = useAppSelector(getCity);
-  const isOffersLoading = useAppSelector(getIsOffersLoading);
+  const status = useAppSelector(getOffersStatus);
   const offers = useAppSelector(selectOffers);
   const [activeOffer, setActiveOffer] = useState<number | null>(null);
 
@@ -34,12 +37,16 @@ const CardList = (): JSX.Element => {
     dispatch(setSorting(name));
   };
 
-  if (isOffersLoading) {
-    return <Spinner />;
+  if (status === LoadStatus.Idle || status === LoadStatus.Loading) {
+    return <Spinner message="Loading places to stay…" />;
+  }
+
+  if (status === LoadStatus.Error) {
+    return <RequestError message="Could not load places to stay." onRetry={() => dispatch(fetchOffers())} />;
   }
 
   return (
-    <div className={`cities__places-container container${isEmpty ? ' cities__places-container page__main--index-empty' : ''}`}>
+    <div className={`cities__places-container container${isEmpty ? ' page__main--index-empty' : ''}`}>
       {isEmpty ? <CardListEmpty city={activeCity.name} /> : (
         <section className="cities__places places">
           <h2 className="visually-hidden">Places</h2>

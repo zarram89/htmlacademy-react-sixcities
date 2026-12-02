@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef, MutableRefObject } from 'react';
+import { useEffect, useState, MutableRefObject } from 'react';
 import { Map, TileLayer } from 'leaflet';
 
 import type { City } from '../types/types';
+import { isDemoMode } from '../data-mode';
 
 const MapSettings = {
   TILE_LAYER: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
@@ -13,31 +14,30 @@ const useMap = (
   city: City
 ): Map | null => {
   const [map, setMap] = useState<Map | null>(null);
-  const isRenderedRef = useRef<boolean>(false);
+  const { latitude, longitude, zoom } = city.location;
 
   useEffect(() => {
-    if (mapRef.current !== null && !isRenderedRef.current) {
-      const instance = new Map(mapRef.current, {
-        center: {
-          lat: city.location.latitude,
-          lng: city.location.longitude,
-        },
-        zoom: city.location.zoom,
-      });
-
-      const layer = new TileLayer(
-        MapSettings.TILE_LAYER,
-        {
-          attribution: MapSettings.ATTRIBUTION,
-        }
-      );
-
-      instance.addLayer(layer);
-
-      setMap(instance);
-      isRenderedRef.current = true;
+    if (!mapRef.current) {
+      return;
     }
-  }, [mapRef, map, city]);
+
+    const instance = new Map(mapRef.current);
+
+    if (!isDemoMode) {
+      instance.addLayer(new TileLayer(MapSettings.TILE_LAYER, {
+        attribution: MapSettings.ATTRIBUTION,
+      }));
+    }
+
+    setMap(instance);
+    return () => {
+      instance.remove();
+    };
+  }, [mapRef]);
+
+  useEffect(() => {
+    map?.setView({ lat: latitude, lng: longitude }, zoom);
+  }, [map, latitude, longitude, zoom]);
 
   return map;
 };

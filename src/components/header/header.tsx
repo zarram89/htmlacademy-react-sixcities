@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks';
 import { getFavoriteOffers } from '../../store/site-data/selectors';
 import { getIsAuthorized, getUser } from '../../store/user-process/selectors';
 import { logoutUser } from '../../store/action';
+import { isDemoMode } from '../../data-mode';
 
 
 const Header = () => {
@@ -29,7 +30,7 @@ const Header = () => {
   };
 
   return (
-    <div className={`page ${RootClassName[pathname]}`}>
+    <div className={`page ${RootClassName[pathname] ?? ''}`}>
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -43,6 +44,7 @@ const Header = () => {
                   height="41"
                 />
               </Link>
+              {isDemoMode && <span className="header__demo-label">Demo mode · sample data</span>}
             </div>
             <nav className="header__nav">
               <ul className="header__nav-list">

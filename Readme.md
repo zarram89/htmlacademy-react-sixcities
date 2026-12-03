@@ -1,20 +1,14 @@
 # Six Cities / Шесть городов
 
-<p align="center">
-  <img src="public/img/logo.svg" alt="Six Cities" width="120">
-</p>
-
 **SPA для поиска жилья в шести европейских городах.** Пользователь выбирает город, сравнивает предложения, изучает их на карте, сохраняет понравившиеся варианты и оставляет отзывы.
 
 Учебный frontend-проект курса [«React. Разработка сложных клиентских приложений»](https://htmlacademy.ru/intensive/react) от HTML Academy. Реализация клиентской части на React и TypeScript по предоставленному макету и техническому заданию.
 
-![React](https://img.shields.io/badge/React-18-087EA4?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-4.7-3178C6?logo=typescript&logoColor=white)
-![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-764ABC?logo=redux&logoColor=white)
-![Leaflet](https://img.shields.io/badge/Leaflet-1.8-199900?logo=leaflet&logoColor=white)
-![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest&logoColor=white)
+[Скриншоты](docs/screenshots.md) · [Возможности](#возможности) · [Технологии](#технологии) · [Архитектура](#архитектура) · [Запуск](#запуск) · [Документация](#документация)
 
-[Возможности](#возможности) · [Технологии](#технологии) · [Архитектура](#архитектура) · [Запуск](#запуск) · [Документация](#документация)
+[![Страница предложения в Six Cities с галереей жилья, рейтингом и ценой за ночь](docs/screenshots/offer-details.webp)](docs/screenshots/offer-details.webp)
+
+Страница предложения в локальной сборке. [Исходная версия `0d1cb31`](https://github.com/zarram89/htmlacademy-react-sixcities/tree/0d1cb31fbcc0b8c3337e70855a18fab448bc2ca4).
 
 ## Возможности
 
@@ -62,7 +56,7 @@ flowchart TD
 - [Селекторы](src/store/site-data/selectors.ts) вычисляют отфильтрованный и отсортированный список предложений.
 - [Клиент API](src/api.ts) добавляет токен к запросам и обрабатывает ошибки через interceptors.
 - [Компоненты и хуки](src/components/) отделены от страниц; [useMap](src/hooks/useMap.ts) инкапсулирует инициализацию карты.
-- [Тесты асинхронных операций](src/store/actions.test.ts), [приватного маршрута](src/components/private-route/private-route.test.tsx) и [хука карты](src/hooks/useMap.test.ts) доступны в репозитории.
+- [Тесты асинхронных операций](src/store/actions.test.ts) и [приватного маршрута](src/components/private-route/private-route.test.tsx) доступны в репозитории.
 
 Подробнее: [архитектура и технические решения](docs/architecture.md).
 

@@ -1,17 +1,92 @@
+# 07. Серверные данные, вход и отзывы
+
+[↑ Оглавление](../README.md) · [← 06 Выбор города, сортировка и синхронизация карты](06-state-management.md) · [08 Разделение состояния и серверное избранное →](08-optimization.md)
+
+[Подход](#подход-к-решению) · [Реализация](#техническая-реализация) · [Результат](#результат) · [Проверка](#проверка-результата) · [Навыки](#демонстрируемые-навыки) · [История](#история-разработки) · [Учебные задания](#учебные-задания)
+
+## Краткое содержание
+
+Каталог загружает предложения с сервера и показывает ожидание ответа. Приложение узнаёт, вошёл ли пользователь, а страница предложения получает описание, соседние варианты и отзывы по адресу.
+
+## Цель и проблема
+
+Локальные данные подходят для разработки экрана. Каталогу с реальными записями нужны запросы, обработка ожидания и единое правило передачи сессии.
+
+## Подход к решению
+
+1. Подключить клиент Axios для запросов каталога и хранить состояние загрузки.
+2. Проверять сессию при запуске и обновлять её после входа.
+3. Загружать страницу предложения по идентификатору и связывать отправку отзыва с этим объектом.
+
+## Техническая реализация
+
+В `7.10` хранилище передаёт Axios в асинхронное действие `fetchOffers`, а `Spinner` зависит от флага загрузки. `7.11` добавляет проверку сессии `fetchUserStatus` и вход `loginUser`. `Token` хранит полученное значение в `localStorage`, а перехватчик Axios подставляет его в заголовок `x-token`. В снимке `274b636` вход вызывает `window.history.back()`. В `7.12` появляется общий объект `history`. В итоговой версии после входа приложение ведёт в каталог.
+
+[`src/pages/property/property.tsx`](https://github.com/zarram89/htmlacademy-react-sixcities/blob/edfb494b36467599bbf1631dc3ecb476815b2836/src/pages/property/property.tsx#L23-L30)
+
+```tsx
+    const { id } = params;
+    if (id) {
+      const parsedId = Number(id);
+      dispatch(fetchOffer(parsedId));
+      dispatch(fetchNearbyOffers(parsedId));
+      dispatch(fetchComments(parsedId));
+    }
+  }, [params, dispatch]);
+```
+
+Эффект запускает три операции для одного идентификатора. `fetchOffer` обрабатывает ответ 404 переходом на экран ошибки, а `fetchNearbyOffers` и `fetchComments` обновляют отдельные поля хранилища. `ReviewList` показывает форму вошедшему пользователю. `postComment` отправляет отзыв, а ответ API обновляет список.
+
+## Обоснование подхода
+
+Ретроспективно общий Axios-клиент устраняет повторение настроек и заголовка в отдельных запросах. Внедрение клиента в асинхронные действия позволяет позже подменять ответы в тестах. Правило показа формы проверяется в интерфейсе, само разрешение на запись проверяет сервер.
+
+## Результат
+
+Приложение перешло от локального каталога к учебному API. В исходниках прослеживаются статусы ожидания, клиентская проверка сессии, загрузка деталей и отправка отзыва.
+
+## Проверка результата
+
+В финальном оригинале браузерная проверка подтвердила загрузку каталога из учебного API и открытие предложения. Проверка входа с аккаунтом и отправки отзыва в этой браузерной сверке отсутствует. Для примеров автоматизированных проверок см. [модуль 09](09-testing-and-finalization.md).
+
+## Демонстрируемые навыки
+
+- Axios, типизированные асинхронные действия Redux Toolkit и работа с состоянием запроса.
+- Передача сессии, загрузка связанных данных и отображение ошибок маршрута.
+
+## История разработки
+
+- **7.10.** Axios, каталог из API и индикатор загрузки. Историческая ветка `module7-task1`. [7aca90f](https://github.com/zarram89/htmlacademy-react-sixcities/commit/7aca90f791caebc0b3c2bd9a6a03f6f6ccd7488a) · [№6](https://github.com/zarram89/htmlacademy-react-sixcities/pull/6) · [Слияние](https://github.com/zarram89/htmlacademy-react-sixcities/commit/c66a781af2d153f52b01cf8496255d12fed1408d)
+- **7.11.** Проверка сессии, вход и токен. Историческая ветка `module7-task2`. [274b636](https://github.com/zarram89/htmlacademy-react-sixcities/commit/274b636726f04ac7624906876c3afeac5ac7013b) · [№7](https://github.com/zarram89/htmlacademy-react-sixcities/pull/7) · [Слияние](https://github.com/zarram89/htmlacademy-react-sixcities/commit/126c612a32f3e25e9edb73031acd84128ed13b97)
+- **7.12.** Детали объекта, соседние предложения и отзывы. Историческая ветка `module7-task3`. [edfb494](https://github.com/zarram89/htmlacademy-react-sixcities/commit/edfb494b36467599bbf1631dc3ecb476815b2836) · [№8](https://github.com/zarram89/htmlacademy-react-sixcities/pull/8) · [Слияние](https://github.com/zarram89/htmlacademy-react-sixcities/commit/df0b4436fc5d247a31d088e5c0d48f71fb90e713)
+
+### Исходники этапа
+
+- [`src/store/action.ts` в 7aca90f](https://github.com/zarram89/htmlacademy-react-sixcities/blob/7aca90f791caebc0b3c2bd9a6a03f6f6ccd7488a/src/store/action.ts)
+- [`src/api.ts` в 274b636](https://github.com/zarram89/htmlacademy-react-sixcities/blob/274b636726f04ac7624906876c3afeac5ac7013b/src/api.ts)
+- [`src/pages/login/login.tsx` в 274b636](https://github.com/zarram89/htmlacademy-react-sixcities/blob/274b636726f04ac7624906876c3afeac5ac7013b/src/pages/login/login.tsx)
+- [`src/store/action.ts` в edfb494](https://github.com/zarram89/htmlacademy-react-sixcities/blob/edfb494b36467599bbf1631dc3ecb476815b2836/src/store/action.ts)
+- [`src/pages/property/property.tsx` в edfb494](https://github.com/zarram89/htmlacademy-react-sixcities/blob/edfb494b36467599bbf1631dc3ecb476815b2836/src/pages/property/property.tsx)
+
+## Учебные задания
+
+Ниже приведены исходные задания, пояснения и примеры HTML Academy. Подписи показывают назначение известных файлов. [Оригинальный раздел README](https://github.com/zarram89/htmlacademy-react-sixcities/blob/0d1cb31fbcc0b8c3337e70855a18fab448bc2ca4/Readme.md#L2298-L3973)
+
 ### 7.10. Истина где-то на сервере
 
 Пришло время подключить проект к боевому серверу, избавиться от тестовых данных и попрактиковаться в работе с новыми инструментами: axios и redux-thunk. В этом задании мы сконфигурируем проект для взаимодействия с удалённым сервером, а затем загрузим реальные данные.
 
 На примере проекта «Шесть городов» вы можете посмотреть, как должен выглядеть проект после выполнения этого задания.
 
-Задача
+#### Задача
+
 six-cities
 Отключите и удалите файл с тестовыми данными. Больше они не понадобятся.
 
-Создайте новый модуль (например, api.ts), подключите в нём пакет axios, который уже предустановлен в вашем проекте. Опишите функцию для конфигурирования нового экземпляра axios:
+Создайте новый модуль (например, `api.ts`), подключите в нём пакет axios, который уже предустановлен в вашем проекте. Опишите функцию для конфигурирования нового экземпляра axios:
 
-baseURL — основной адрес сервера (URL). Он будет использоваться для всех относительных адресов. Адрес сервера определён в техническом задании к проекту.
-timeout — 5000.
+- baseURL — основной адрес сервера (URL). Он будет использоваться для всех относительных адресов. Адрес сервера определён в техническом задании к проекту.
+- timeout — 5000.
 В файле src/store/index.ts воспользуйтесь функцией из предыдущего шага и сохраните настроенный экземпляр axios в переменную. Затем обновите конфигурирование хранилища: настройте middleware thunk и передайте в extraArgument экземпляр axios.
 
 Напишите код для загрузки и отрисовки списка предложений аренды с сервера. Подробная информация о взаимодействии с сервером приведена в техническом задании. Список предложений должен загружаться при старте приложения.
@@ -27,6 +102,9 @@ timeout — 5000.
 Подключаем axios:
 Axios позволяет более удобно взаимодействовать с сервером, чем нативный fetch, например, он позволяет создать экземпляры с нужными настройками (это удобно для аутентификации), а так же является кроссбраузерным. Подключим его в соответствующий модуль, а затем создадим экземпляр api:
 
+`src/api.ts`
+
+```ts
 import axios, { AxiosInstance } from 'axios';
 
 const BACKEND_URL = 'https://10.react.pages.academy/six-cities';
@@ -40,6 +118,11 @@ export const createAPI = (): AxiosInstance => {
 
   return api;
 };
+```
+
+`src/store/index.ts`
+
+```ts
 import { configureStore } from '@reduxjs/toolkit';
 
 import { createAPI } from '../api';
@@ -50,8 +133,13 @@ const api = createAPI();
 const store = configureStore({
   reducer
 });
+```
+
 После создания экземпляра axios, передадим его в качестве дополнительного параметра для нашего store — это удобно тем, что доступ к экземпляру будет доступен во всех action:
 
+`src/store/index.ts`
+
+```ts
 import { configureStore } from '@reduxjs/toolkit';
 
 import { createAPI } from '../api';
@@ -67,9 +155,14 @@ const store = configureStore({
     },
   }),
 });
-Делаем запросы к серверу
-Ранее мы создавали actionsetOffers, однако теперь action будет не только записывать нужные предложения в store, но и делать запрос, изменим имя у данного action и добавим логики работы с сервером — в этом нам поможет createAsyncThunk и наш axios экземпляр, переданный в качестве дополнительного аргумента в наш thunkApi:
+```
 
+Делаем запросы к серверу
+Ранее мы создавали actionsetOffers, однако теперь action будет не только записывать нужные предложения в store, но и делать запрос, изменим имя у данного action и добавим логики работы с сервером — в этом нам поможет `createAsyncThunk` и наш axios экземпляр, переданный в качестве дополнительного аргумента в наш thunkApi:
+
+`src/store/action.ts`
+
+```ts
 import type { AxiosInstance } from 'axios';
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
 
@@ -92,10 +185,15 @@ export const fetchOffers = createAsyncThunk<Offer[], undefined, { extra: AxiosIn
 
     return data;
   });
+```
+
 Обратите внимание, что первый аргумент в асинхронной функции не используется — он нужен для передачи каких-то параметров при dispatch, однако в данном action это не нужно, но будет нужно позднее, например, при загрузке данных конкретного объявления по ID
 
 Далее стоит обновить логику в нашем reducer:
 
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { City, Offer, SortName } from '../types/types';
@@ -133,10 +231,15 @@ export const reducer = createReducer(initialState, (builder) => {
       state.sorting = action.payload;
     });
 });
-Обратите внимание, что мы используем свойство fulfilled, оно схоже с состоянием Promise и гласит, что запрос был выполнен успешно. Таким образом при успешном запросе в store запишутся нужные предложения об аренде.
+```
 
-Логично, что запрос делается не мгновенно, на задержку влияет множество факторов, в теории пользователь может ждать загрузки несколько секунд, однако его следует как-то уведомить о том, что процесс идёт — нужно показывать индикатор (лоадер, спиннер и тд). Для реализации данной логики создадим дополнительное поле isOffersLoading в store, которое будет гласить, что загрузка активна, по этому признаку в интерфейсе приложения будет рисоваться нужный компонент спиннера. Смена флага isOffersLoading будет происходить благодаря статусам fulfilled и pending:
+Обратите внимание, что мы используем свойство `fulfilled`, оно схоже с состоянием Promise и гласит, что запрос был выполнен успешно. Таким образом при успешном запросе в store запишутся нужные предложения об аренде.
 
+Логично, что запрос делается не мгновенно, на задержку влияет множество факторов, в теории пользователь может ждать загрузки несколько секунд, однако его следует как-то уведомить о том, что процесс идёт — нужно показывать индикатор (лоадер, спиннер и тд). Для реализации данной логики создадим дополнительное поле isOffersLoading в store, которое будет гласить, что загрузка активна, по этому признаку в интерфейсе приложения будет рисоваться нужный компонент спиннера. Смена флага isOffersLoading будет происходить благодаря статусам `fulfilled` и `pending`:
+
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { City, Offer, SortName } from '../types/types';
@@ -183,9 +286,19 @@ export const reducer = createReducer(initialState, (builder) => {
       state.sorting = action.payload;
     });
 });
+```
+
 Остаётся только создать компонент Spinner и отрисовывать его в CardList вместо списка карточек и карты, пока идёт загрузка:
 
+`src/components/spinner/spinner.tsx`
+
+```tsx
 const Spinner = (): JSX.Element => <div>Загрузка...</div>;
+```
+
+`src/components/card-list/card-list.tsx`
+
+```tsx
 import type { SortName } from '../../types/types';
 
 import { useState } from 'react';
@@ -245,6 +358,8 @@ const CardList = (): JSX.Element => {
     </>
   );
 };
+```
+
 Убедимся, что спиннер показывается и данные загружаются:
 
 ### 7.11. Добро пожаловать, или посторонним вход воспрещён (часть 1)
@@ -253,7 +368,8 @@ const CardList = (): JSX.Element => {
 
 На примере проекта «Шесть городов» вы можете посмотреть, как должен выглядеть проект после выполнения этого задания.
 
-Задача
+#### Задача
+
 Определите в глобальном состоянии приложения новое поле authorizationStatus. В нём будем хранить информацию о прохождении авторизации. На основании значения этого поля мы будем принимать решение о необходимости рендеринга компонента авторизации.
 
 Создайте новое действие (action) и обновите функцию-редьюсер для изменения значения поля, созданного в предыдущем шаге.
@@ -264,7 +380,7 @@ const CardList = (): JSX.Element => {
 
 Обратите внимание. Пока мы не реализовали код для выполнения авторизации, результатом проверки прохождения авторизации всегда будет отсутствие авторизации. Это нормально.
 
-Обновите ранее созданный компонент PrivateRoute. Компонент должен опираться на значение поля authorizationStatus в глобальном состоянии. Для этого вам потребуется подключить компонент PrivateRoute к хранилищу.
+Обновите ранее созданный компонент `PrivateRoute`. Компонент должен опираться на значение поля authorizationStatus в глобальном состоянии. Для этого вам потребуется подключить компонент `PrivateRoute` к хранилищу.
 
 Доработайте компонент главной страницы. Для гостей в шапке страницы отображается ссылка для перехода на страницу ввода логина и пароля. Для авторизованных пользователей — информация о пользователе (смотри пример в макете) и кнопка для выхода.
 
@@ -287,6 +403,9 @@ const CardList = (): JSX.Element => {
 Добавляем признак авторизации
 Статус авторизации — глобальное свойство, которое может понадобиться даже в самых отдаленных уголках нашего приложения, поэтому его однозначно стоит вынести в store:
 
+`src/store/reducer.ts`
+
+```ts
 import type { City, Offer, SortName, User } from '../types/types';
 
 import { AuthorizationStatus, cities, CityLocation } from '../const';
@@ -309,8 +428,13 @@ const initialState: State = {
   sorting: 'Popular',
   authorizationStatus: AuthorizationStatus.NoAuth,
 };
-Логично, что это свойство следует менять после авторизации или окончании сессии, нужный нам action будет делать запрос к серверу, который будет сообщать нам авторизованы мы или нет, а так же возвращать информацию о текущем пользователе User, по какому признаку сервер будет это понимать — разберем позднее. Заведём соответствующий асинхронный action при помощи уже знакомого нам createAsyncThunk:
+```
 
+Логично, что это свойство следует менять после авторизации или окончании сессии, нужный нам action будет делать запрос к серверу, который будет сообщать нам авторизованы мы или нет, а так же возвращать информацию о текущем пользователе User, по какому признаку сервер будет это понимать — разберем позднее. Заведём соответствующий асинхронный action при помощи уже знакомого нам `createAsyncThunk`:
+
+`src/store/action.ts`
+
+```ts
 import type { AxiosInstance } from 'axios';
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
 
@@ -333,6 +457,11 @@ export const fetchUserStatus = createAsyncThunk<User, undefined, { extra: AxiosI
 
     return data;
   });
+```
+
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { City, Offer, SortName, User } from '../types/types';
@@ -370,8 +499,13 @@ export const reducer = createReducer(initialState, (builder) => {
       state.authorizationStatus = AuthorizationStatus.NoAuth;
     })
 });
+```
+
 Логично, что статус авторизации нужно получать сразу при старте приложения, как и знакомый нам ранее fetchOffers, задиспатчим action авторизации (да, пока статус всегда отрицательный, мы расширим эту логику позднее):
 
+`src/store/index.ts`
+
+```ts
 import { configureStore } from '@reduxjs/toolkit';
 
 import { createAPI } from '../api';
@@ -390,9 +524,14 @@ const store = configureStore({
 
 store.dispatch(fetchUserStatus());
 store.dispatch(fetchOffers());
-Обновляем компоненты, которые опираются на статус авторизации
-Вспомним, созданный нами ранее компонент PrivateRoute, ранее мы передавали статус авторизации «в лоб» — через props, однако теперь мы можем читать статус авторизации прямо из store, отредактируем наш компонент с уже привычным useAppSelector:
+```
 
+Обновляем компоненты, которые опираются на статус авторизации
+Вспомним, созданный нами ранее компонент `PrivateRoute`, ранее мы передавали статус авторизации «в лоб» — через `props`, однако теперь мы можем читать статус авторизации прямо из store, отредактируем наш компонент с уже привычным `useAppSelector`:
+
+`src/components/private-route/private-route.tsx`
+
+```tsx
 import { Navigate } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { useAppSelector } from '../../hooks';
@@ -410,6 +549,11 @@ const PrivateRoute = ({ children }: PrivateRouteProps): JSX.Element => {
       : <Navigate to={AppRoute.Login} />
   );
 };
+```
+
+`src/components/app/app.tsx`
+
+```tsx
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import PrivateRoute from '../private-route/private-route';
@@ -431,8 +575,13 @@ const App = (): JSX.Element => (
     </Routes>
   </BrowserRouter>
 );
+```
+
 Так же нам следует создать компонент шапки (Header) нашего приложения — в нём находятся личные данные о пользователи и кнопки для входа или выхода:
 
+`src/components/header/header.tsx`
+
+```tsx
 import { Link } from 'react-router-dom';
 
 import { AppRoute, AuthorizationStatus } from '../../const';
@@ -483,11 +632,16 @@ const Header = () => {
     </header>
   );
 };
+```
+
 Обратите внимание, что Header дублируется на всех страницах нашего приложения, добавлять его на все страницы не нужно (а только на главную) — мы сделаем это более гибко в одном из следующих заданий.
 
 Авторизация пользователя
 Признак авторизации готов, потребители тоже (наши компоненты), осталось добавить саму логику авторизации по логину и паролю, подготовим соответствующий action, новое свойство user в store для почты пользователя, которая будет отображаться в шапке, а так же схему данных для авторизации UserAuth:
 
+`src/types/types.ts`
+
+```ts
 export type User = {
     id: number;
     name: string;
@@ -498,6 +652,11 @@ export type User = {
 };
 
 export type UserAuth = Pick<User, 'email'> & { password: string };
+```
+
+`src/store/action.ts`
+
+```ts
 import type { AxiosInstance } from 'axios';
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
 
@@ -521,8 +680,13 @@ export const loginUser = createAsyncThunk<UserAuth['email'], UserAuth, { extra: 
 
     return email;
   });
+```
+
 Обратите внимание, что мы отправляем данные на сервер, для этого используем HTTP метод POST, вместо привычного нам GET. Подробнее про HTTP методы можно прочитать на MDN.
 
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { City, Offer, SortName, User } from '../types/types';
@@ -559,8 +723,13 @@ export const reducer = createReducer(initialState, (builder) => {
       state.authorizationStatus = AuthorizationStatus.Auth;
     });
 });
-Также в теле ответа на запрос loginUser будет приходить token — значение, которое следует посылать с каждым запросом в соответствующем заголовке — так сервер поймёт, что мы авторизованы. Для начала подготовим утилитарный класс Token, который поможет нам забирать, сохранять и удалять token, а сам token будет храниться в localStorage для того, чтобы «не терять» его между сессиями:
+```
 
+Также в теле ответа на запрос loginUser будет приходить token — значение, которое следует посылать с каждым запросом в соответствующем заголовке — так сервер поймёт, что мы авторизованы. Для начала подготовим утилитарный класс Token, который поможет нам забирать, сохранять и удалять token, а сам token будет храниться в `localStorage` для того, чтобы «не терять» его между сессиями:
+
+`src/utils.ts`
+
+```ts
 export class Token {
   private static _name = 'six-cities-auth-token';
 
@@ -578,11 +747,21 @@ export class Token {
     localStorage.removeItem(this._name);
   }
 }
+```
+
 Помимо сохранения token после успешной авторизации, исходя из ТЗ, нам следует перенаправлять пользователя на предыдущую страницу, для этого воспользуемся API из пакета history, он уже есть в package.json:
 
+`src/history.ts`
+
+```ts
 import { createBrowserHistory } from 'history';
 
 const history = createBrowserHistory();
+```
+
+`src/components/app/app.tsx`
+
+```tsx
 import { unstable_HistoryRouter as HistoryRouter, } from 'react-router-dom';
 
 ...
@@ -592,8 +771,13 @@ const App = (): JSX.Element => (
     ...
   </HistoryRouter>
 );
+```
+
 Для более удобной работы с браузерной историей внутри action добавим её, как дополнительный аргумент в наш store, как мы делали это ранее с api:
 
+`src/store/index.ts`
+
+```ts
 import { configureStore } from '@reduxjs/toolkit';
 
 import { createAPI } from '../api';
@@ -612,8 +796,13 @@ const store = configureStore({
     },
   }),
 });
+```
+
 Доработаем наш action для сохранения token и перенаправлением с history, не забывая про обновление остальных action новой схемой extra аргумента:
 
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
@@ -649,8 +838,13 @@ export const loginUser = createAsyncThunk<UserAuth['email'], UserAuth, Extra>(
 
     return email;
   });
+```
+
 Наш token сохранён, однако теперь следует его «приклеить» к каждому запросу пользователя в заголовок x-token, в этом нам помогут axios интерцепторы — механизмы, которые позволяют делать различные действия до запроса или после ответа сервера:
 
+`src/api.ts`
+
+```ts
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { Token } from './utils';
 
@@ -677,8 +871,13 @@ export const createAPI = (): AxiosInstance => {
 
   return api;
 };
+```
+
 Логика авторизации готова, однако теперь нужно доработать страницу Login, чтобы она могла диспатчить нужный нам action с логином и паролем. Для сбора данных с формы воспользуемся FormData:
 
+`src/pages/login/login.tsx`
+
+```tsx
 import type { FormEvent } from 'react';
 import type { UserAuth } from '../../types/types';
 
@@ -761,10 +960,15 @@ const Login = (): JSX.Element => {
     </div>
   );
 };
+```
+
 Обратите внимание, что наша форма является неконтролируемой (мы не работаем с ней через state) — это удобно в тех случаях, когда в форме много полей, либо они добавляются/удаляются динамически.
 
 И теперь последнее, что остается сделать — обновить компонент Header данными о нашем пользователе:
 
+`src/components/header/header.tsx`
+
+```tsx
 import { Link } from 'react-router-dom';
 
 import { AppRoute, AuthorizationStatus } from '../../const';
@@ -816,6 +1020,8 @@ const Header = () => {
     </header>
   );
 };
+```
+
 Убедимся, что процесс авторизации работает от начала ввода данных пользователем до перехода на приватную страницу Favorites, чтобы убедиться что данные о пользователе «живут», а статус авторизации на сервере определяется корректно — нужно обновить страницу:
 
 ### 7.12. Добро пожаловать, или посторонним вход воспрещён (часть 2)
@@ -824,9 +1030,10 @@ const Header = () => {
 
 На примере проекта «Шесть городов» вы можете посмотреть, как должен выглядеть проект после выполнения этого задания.
 
-Задача
+#### Задача
+
 six-cities
-Напишите всю необходимую логику для получения информации по одному предложению об аренде на странице «Room». Когда пользователь переходит на страницу с детальной информацией о предложении (/offer/:id), с сервера должна быть запрошена информация только по этому предложению. Дополнительно нужно запросить информацию по предложениям неподалёку и списку комментариев предложения.
+Напишите всю необходимую логику для получения информации по одному предложению об аренде на странице «Room». Когда пользователь переходит на страницу с детальной информацией о предложении (`/offer/:id`), с сервера должна быть запрошена информация только по этому предложению. Дополнительно нужно запросить информацию по предложениям неподалёку и списку комментариев предложения.
 
 Предусмотрите ситуацию, когда пользователь пытается получить информацию о несуществующем предложении по аренде. В этом случае пользователь перенаправляется на страницу «404». Дизайн страницы остаётся на ваше усмотрение.
 
@@ -846,8 +1053,11 @@ six-cities
 Общая информация
 Список комментариев и форма
 Список предложений неподалёку
-Чтобы получить все данные, которые нам нужны, нам понадобится 3 отдельных запроса на сервер, по уже знакомой нам схеме создадим нужные action при помощи createAsyncThunk, а так же обновим схему reducer, начнём с общей информации о предложении:
+Чтобы получить все данные, которые нам нужны, нам понадобится 3 отдельных запроса на сервер, по уже знакомой нам схеме создадим нужные action при помощи `createAsyncThunk`, а так же обновим схему reducer, начнём с общей информации о предложении:
 
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -875,6 +1085,11 @@ export const fetchOffer = createAsyncThunk<Offer, Offer['id'], { extra: Extra }>
 
     return data;
   });
+```
+
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { Offer } from '../types/types';
@@ -906,10 +1121,15 @@ export const reducer = createReducer(initialState, (builder) => {
       state.isOfferLoading = false;
     })
 });
+```
+
 Не забываем про уже знакомый нам механизм флага загрузки, чтобы показать Spinner на странице, пока предложение загружается.
 
 Дополним схему Offer недостающими типами:
 
+`src/types/types.ts`
+
+```ts
 export type Offer = {
     id: number;
     price: number;
@@ -928,8 +1148,13 @@ export type Offer = {
     images: [string];
     maxAdults: number;
 };
+```
+
 Далее подключим страницу предложения Property к нашему store, и добавим логику по отрисовке компонента Spinner:
 
+`src/pages/property/property.tsx`
+
+```tsx
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import Spinner from '../../components/spinner/spinner';
 
@@ -951,8 +1176,13 @@ const Property = (): JSX.Element | null => {
     </div>
   );
 };
-Готово, однако сейчас мы лишь забираем данные, но не диспатчим наш actionfetchOffer. Этот action должен учитывать id страницы, на которой мы находимся, например offers/2, чтобы получить эту информацию, воспользуемся хуком useParams, а так же задиспатчим action загрузки информации о предложении в хуке useEffect, который будет опираться на id текущей страницы:
+```
 
+Готово, однако сейчас мы лишь забираем данные, но не диспатчим наш actionfetchOffer. Этот action должен учитывать id страницы, на которой мы находимся, например offers/2, чтобы получить эту информацию, воспользуемся хуком useParams, а так же задиспатчим action загрузки информации о предложении в хуке `useEffect`, который будет опираться на id текущей страницы:
+
+`src/pages/property/property.tsx`
+
+```tsx
 import { useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -990,8 +1220,13 @@ const Property = (): JSX.Element | null => {
     </div>
   );
 };
+```
+
 Теперь у нас «на руках» есть все нужные данные, заполним ими разметку:
 
+`src/pages/property/property.tsx`
+
+```tsx
 import { useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -1115,8 +1350,13 @@ return (
     </div>
   );
 };
+```
+
 Отлично, наша страница «ожила», однако мы не обработали случай, если пользователь ввел несуществующий id — в таком случае пользователя следует перенаправлять на 404 страницу, добавим соответствующую логику в fetchOffer:
 
+`src/const.ts`
+
+```ts
 export enum AppRoute {
   ...
   NotFound = '/404'
@@ -1125,6 +1365,11 @@ export enum AppRoute {
 export enum HttpCode {
   NotFound = 404
 }
+```
+
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -1163,10 +1408,15 @@ export const fetchOffer = createAsyncThunk<Offer, Offer['id'], { extra: Extra }>
       return Promise.reject(error);
     }
   });
-Обратите внимание, что при ответе от сервера статус-кодом 404, мы специально возвращаем Promise.reject(axiosError) — это позволит попасть в нужную ветку в reducer — fetchOffer.rejected. Подробнее про то, что может возвращать action можно прочитать в документации к createAsyncThunk.
+```
+
+Обратите внимание, что при ответе от сервера статус-кодом 404, мы специально возвращаем Promise.reject(axiosError) — это позволит попасть в нужную ветку в reducer — fetchOffer.`rejected`. Подробнее про то, что может возвращать action можно прочитать в документации к `createAsyncThunk`.
 
 Логика перенаправления готова, теперь допишем недостающие action — для комментариев и объявлений неподалеку:
 
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -1204,6 +1454,11 @@ export const fetchComments = createAsyncThunk<Comment[], Offer['id'], { extra: E
 
     return data;
   });
+```
+
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { Comment, Offer } from '../types/types';
@@ -1232,10 +1487,16 @@ export const reducer = createReducer(initialState, (builder) => {
       state.comments = action.payload;
     })
 });
+```
+
 Диспатчим и «забираем» нужные данные по уже знакомой нам схеме на странице Property, так же следует вспомнить несколько нюансов из ТЗ:
 
 Форма с отзывом доступна только авторизованным пользователям — прокидываем authorizationStatus в качестве пропа в компонент ReviewsList
 На карте должно быть отображено 4 метки — одна активная (текущая) и три из предложений неподалёку: формируем массив locations по уже знакомой нам схеме (как мы делали ранее на главной странице Main), а так же передаём проп activeOffer — id текущего объявления
+
+`src/pages/property/property.tsx`
+
+```tsx
 import { useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -1406,6 +1667,11 @@ const Property = (): JSX.Element | null => {
     </div>
   );
 };
+```
+
+`src/components/review-list/review-list.tsx`
+
+```tsx
 import { AuthorizationStatus } from '../../const';
 import type { Comment } from '../../types/types';
 
@@ -1440,11 +1706,16 @@ const ReviewList = ({ reviews, authorizationStatus }: ReviewListProps) => {
     </section>
   );
 };
+```
+
 Дорабатываем страницу предложения: отправляем нужные данные
 Подготовим новый асинхронный action для отправки комментария на сервер, он будет принимать id предложения, оценку rating и текст комментария comment:
 
 Обратите внимание, что никакие данные о пользователе передавать не нужно, поскольку эту логику мы реализовали ранее с помощью token в заголовках запросов.
 
+`src/types/types.ts`
+
+```ts
 export type Comment = {
     id: number;
     comment: string;
@@ -1473,6 +1744,11 @@ export type Offer = {
 };
 
 export type CommentAuth = Pick<Comment, 'comment' | 'rating'> & Pick<Offer, 'id'>;
+```
+
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -1498,8 +1774,13 @@ export const postComment = createAsyncThunk<Comment[], CommentAuth, { extra: Ext
 
     return data;
   });
+```
+
 После успешного отправки, сервер вернет нам новый массив отзывов, включая наш, поэтому просто перетрём старый массив comments на новый:
 
+`src/store/reducer.ts`
+
+```ts
 import { createReducer } from '@reduxjs/toolkit';
 
 import type { Comment } from '../types/types';
@@ -1521,10 +1802,15 @@ export const reducer = createReducer(initialState, (builder) => {
       state.comments = action.payload;
     });
 });
+```
+
 Обратите внимание, что пока мы не обрабатываем сценарии с серверными ошибками — мы сделаем в одном из последних заданий.
 
 Далее создадим советующий callback на событие onSubmit внутри нашей страницы Property т.к именно она подключена к store, а затем передадим этот callback в качестве пропа в нашу форму:
 
+`src/pages/property/property.tsx`
+
+```tsx
 import ReviewList from '../../components/review-list/review-list';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { postComment } from '../../store/action';
@@ -1554,6 +1840,11 @@ const Property = (): JSX.Element | null => {
     </div>
   );
 };
+```
+
+`src/components/review-list/review-list.tsx`
+
+```tsx
 import { AuthorizationStatus } from '../../const';
 import type { CommentAuth, Comment } from '../../types/types';
 
@@ -1589,6 +1880,11 @@ const ReviewList = ({ reviews, authorizationStatus, onSubmit }: ReviewListProps)
     </section>
   );
 };
+```
+
+`src/components/form/form.tsx`
+
+```tsx
 import type { ChangeEvent, FormEvent } from 'react';
 import { Fragment, useState } from 'react';
 
@@ -1672,5 +1968,10 @@ const Form = ({ onSubmit }: FormProps) => {
     </form>
   );
 };
+```
+
 Таким образом компонент Form будет вызывать наш callbackonFormSubmit, передавая ему comment и rating, сам же callback будет добавлять к этим данным id предложения, а затем диспатчить наш action, после отправки комментария массив comments изменится — компонент ReviewList перерисуется, но уже с нашим отзывом.
 
+## Навигация
+
+[↑ Оглавление](../README.md) · [← 06 Выбор города, сортировка и синхронизация карты](06-state-management.md) · [08 Разделение состояния и серверное избранное →](08-optimization.md)

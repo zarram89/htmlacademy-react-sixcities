@@ -1,22 +1,89 @@
+# 08. Разделение состояния и серверное избранное
+
+[↑ Оглавление](../README.md) · [← 07 Серверные данные, вход и отзывы](07-api-and-auth.md) · [09 Автоматизированные тесты и финальные сценарии →](09-testing-and-finalization.md)
+
+[Подход](#подход-к-решению) · [Реализация](#техническая-реализация) · [Результат](#результат) · [Проверка](#проверка-результата) · [Навыки](#демонстрируемые-навыки) · [История](#история-разработки) · [Учебные задания](#учебные-задания)
+
+## Краткое содержание
+
+Интерфейс показывает пустой каталог, когда для города нет предложений. Закладка сохраняется через сервер, список избранного и счётчик в шапке используют общие данные. Внутреннее устройство приложения стало проще читать по областям ответственности.
+
+## Цель и проблема
+
+По мере роста приложения один редьюсер обслуживал данные каталога, выбор пользователя и сессию. Сохранённая закладка при этом должна одинаково отображаться на нескольких экранах.
+
+## Подход к решению
+
+Разделить состояние на данные, настройки интерфейса и сессию. Собирать производные списки через селекторы, а ответ сервера об изменённой закладке применять ко всем связанным представлениям.
+
+## Техническая реализация
+
+`8.9` вводит `createSlice` для `siteData`, `siteProcess` и `userProcess`. `combineReducers` объединяет их. `useCallback` сохраняет ссылку обработчика выбора города, а `memo` используется для `City`.
+
+[`src/store/site-data/selectors.ts`](https://github.com/zarram89/htmlacademy-react-sixcities/blob/f0158792534030a1d3488bb4c74716e22a4facdb/src/store/site-data/selectors.ts#L18-L21)
+
+```ts
+export const selectOffers = createSelector(
+  [getOffers, getCity, getSorting],
+  (offers, city, sorting) => offers.filter((offer) => offer.city.name === city.name).sort(Comparator[sorting])
+);
+```
+
+`createSelector` вычисляет список по предложениям, городу и сортировке. Когда входы совпадают, селектор может вернуть результат предыдущего вычисления. В `8.10` `fetchFavoriteOffers` загружает избранное, `Bookmark` отправляет `postFavorite`, а `siteData` применяет ответ к каталогу, текущему предложению при совпадении `id` и избранному. `CardListEmpty` сообщает об отсутствии предложений.
+
+## Обоснование подхода
+
+Ретроспективно слайсы показывают, где искать правила каждой области, а общий селектор предотвращает дублирование логики фильтрации. В `d726f22` компаратор `memo` для `Card` сравнивает только `isFavorite`. Он может пропустить обновление другого свойства. История подтверждает добавление мемоизации, замеров ускорения в ней нет.
+
+## Результат
+
+Появились серверные закладки, страница сохранённых вариантов и пустое состояние каталога. Разбор ответа на изменение закладки сосредоточен в редьюсере.
+
+## Проверка результата
+
+Статически проверены селектор, вызовы API и обновление трёх связанных частей состояния. В итоговом оригинале есть [тесты операций с избранным](https://github.com/zarram89/htmlacademy-react-sixcities/blob/f360b04b373900d321501a9c226e9b7440eb84af/src/store/site-data/site-data.test.ts). Браузерная сверка исходного снимка подтверждает сортировку и переадресацию гостя. Изменение закладок после входа и замеры производительности в неё не входили.
+
+## Демонстрируемые навыки
+
+- Модульное устройство Redux Toolkit, селекторы и мемоизация.
+- Работа с асинхронными изменениями и согласование данных между экранами.
+
+## История разработки
+
+- **8.9.** Слайсы Redux и мемоизация. Историческая ветка `module8-task1`. [f015879](https://github.com/zarram89/htmlacademy-react-sixcities/commit/f0158792534030a1d3488bb4c74716e22a4facdb) · [№9](https://github.com/zarram89/htmlacademy-react-sixcities/pull/9) · [Слияние](https://github.com/zarram89/htmlacademy-react-sixcities/commit/fb3c187913e5e12d2e75d622211e620300c501cf)
+- **8.10.** Серверное избранное и пустой каталог. Историческая ветка `module8-task2`. [d726f22](https://github.com/zarram89/htmlacademy-react-sixcities/commit/d726f22a07a33c3c6dfe210e94c10c2fbac6f26c) · [№10](https://github.com/zarram89/htmlacademy-react-sixcities/pull/10) · [Слияние](https://github.com/zarram89/htmlacademy-react-sixcities/commit/43d6625d33f0722a209b10d1fb6c4a9d95c14328)
+
+### Исходники этапа
+
+- [`src/store/root-reducer.ts` в f015879](https://github.com/zarram89/htmlacademy-react-sixcities/blob/f0158792534030a1d3488bb4c74716e22a4facdb/src/store/root-reducer.ts)
+- [`src/store/site-data/selectors.ts` в f015879](https://github.com/zarram89/htmlacademy-react-sixcities/blob/f0158792534030a1d3488bb4c74716e22a4facdb/src/store/site-data/selectors.ts)
+- [`src/components/bookmark/bookmark.tsx` в d726f22](https://github.com/zarram89/htmlacademy-react-sixcities/blob/d726f22a07a33c3c6dfe210e94c10c2fbac6f26c/src/components/bookmark/bookmark.tsx)
+- [`src/store/site-data/site-data.ts` в d726f22](https://github.com/zarram89/htmlacademy-react-sixcities/blob/d726f22a07a33c3c6dfe210e94c10c2fbac6f26c/src/store/site-data/site-data.ts)
+- [`src/components/card/card.tsx` в d726f22](https://github.com/zarram89/htmlacademy-react-sixcities/blob/d726f22a07a33c3c6dfe210e94c10c2fbac6f26c/src/components/card/card.tsx)
+
+## Учебные задания
+
+Ниже приведены исходные задания, пояснения и примеры HTML Academy. Подписи показывают назначение известных файлов. [Оригинальный раздел README](https://github.com/zarram89/htmlacademy-react-sixcities/blob/0d1cb31fbcc0b8c3337e70855a18fab448bc2ca4/Readme.md#L3974-L4931)
+
 ### 8.9. Оптимизируй это (Часть 1)
 
 Пришло время посмотреть на приложение под углом оптимизации. Главной целью этого задания станет практика работы с инструментами разработчика (React DevTools, Redux DevTools) и поиском узких мест в производительности.
 
 На примере проекта «Шесть городов» вы можете посмотреть, как должен выглядеть проект после выполнения этого задания.
 
-Задача
+#### Задача
+
 Запустите приложение и посмотрите на него со стороны инструментов React DevTools и Redux DevTools. Посмотрите, как выполняется перерисовка компонентов (с включённым флагом «highlight»), посмотрите, как работает Timeline-отладка. Найдите узкие места и попытайтесь устранить их с помощью:
 
-useMemo,
+`useMemo`,
 React.memo,
-useCallback,
-createSelector (из пакета RTK),
+`useCallback`,
+`createSelector` (из пакета RTK),
 созданием вспомогательных компонентов,
 и так далее.
 Пересмотрите код для взаимодействия с Redux. Разбейте редьюсер в соответствии с предметной областью. Убедитесь, что редьюсеры не содержат побочных эффектов.
 
 ### Оптимизируй это (часть 1)
-
 
 Архив проекта
 
@@ -25,16 +92,25 @@ createSelector (из пакета RTK),
 Пересматриваем поля в хранилище, упрощаем reducer
 Наше хранилище можно разделить на три логические части:
 
-SITE_DATA — кусок с данными о предложениях, отзывах и т.п
-SITE_PROCESS — кусок данных о процессах, происходящих на сайте (типы сортировок, текущий активный город)
-USER_PROCESS — кусок данных о процессах, которые касаются пользователя (авторизация, данные о пользователе)
+- SITE_DATA — кусок с данными о предложениях, отзывах и т.п
+- SITE_PROCESS — кусок данных о процессах, происходящих на сайте (типы сортировок, текущий активный город)
+- USER_PROCESS — кусок данных о процессах, которые касаются пользователя (авторизация, данные о пользователе)
+
+`src/const.ts`
+
+```ts
 export enum StoreSlice {
   SiteData = 'SITE_DATA',
   SiteProcess = 'SITE_PROCESS',
   UserProcess = 'USER_PROCESS',
 }
+```
+
 Создадим соответствующие слайсы в папке store, разобьем большой reducer на три маленьких:
 
+`src/store/site-data/site-data.ts`
+
+```ts
 import { createSlice } from '@reduxjs/toolkit';
 
 import type { SiteData } from '../../types/state';
@@ -84,6 +160,11 @@ export const siteData = createSlice({
       });
   }
 });
+```
+
+`src/store/site-process/site-process.ts`
+
+```ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 import type { SiteProcess } from '../../types/state';
@@ -115,8 +196,13 @@ export const siteProcess = createSlice({
 });
 
 export const { setCity, setSorting } = siteProcess.actions;
+```
+
 Обратите внимание, что синхронные action созданные при помощи createAction переносятся сразу в поле reducers, а затем экспортируются как slice.actions
 
+`src/store/user-process/user-process.ts`
+
+```ts
 import { createSlice } from '@reduxjs/toolkit';
 
 import type { UserProcess } from '../../types/state';
@@ -147,6 +233,11 @@ export const userProcess = createSlice({
       });
   }
 });
+```
+
+`src/types/state.ts`
+
+```ts
 import type { Offer, Comment, City, SortName, User } from './types';
 import { AuthorizationStatus } from '../const';
 
@@ -168,8 +259,13 @@ export type UserProcess = {
     authorizationStatus: AuthorizationStatus;
     user: User['email'];
 }
+```
+
 После разбивания одного большого reducer на несколько маленьких, нам следует их как-то соединить с нашим store — воспользуемся combineReducers:
 
+`src/store/root-reducer.ts`
+
+```ts
 import { combineReducers } from '@reduxjs/toolkit';
 
 import { siteData } from './site-data/site-data';
@@ -182,10 +278,15 @@ export const rootReducer = combineReducers({
   [StoreSlice.SiteProcess]: siteProcess.reducer,
   [StoreSlice.UserProcess]: userProcess.reducer,
 });
+```
+
 Обратите внимание, что на самом деле в конечном у нас будет один reducer, как и раньше, но теперь поддержка и его расширение стали намного проще — каждому логическому кусочку будет соответствовать своё поле в store.
 
-Готово, однако теперь эти данные нужно забирать по новым полям, познакомимся с новым понятием — selectors. Помните те анонимные функции, которые мы передавали в useAppSelector хук? Это и есть селекторы, давайте создадим для каждого слайса свои селекторы, чтобы в дальнейшем использовать их в наших компонентах:
+Готово, однако теперь эти данные нужно забирать по новым полям, познакомимся с новым понятием — selectors. Помните те анонимные функции, которые мы передавали в `useAppSelector` хук? Это и есть селекторы, давайте создадим для каждого слайса свои селекторы, чтобы в дальнейшем использовать их в наших компонентах:
 
+`src/store/site-data/selectors.ts`
+
+```ts
 import type { State } from '../../types/state';
 import type { Offer, Comment } from '../../types/types';
 import { Comparator, StoreSlice } from '../../const';
@@ -199,20 +300,35 @@ export const getOffer = ({ [StoreSlice.SiteData]: SITE_DATA }: State): Offer | n
 
 export const getNearbyOffers = ({ [StoreSlice.SiteData]: SITE_DATA }: State): Offer[] => SITE_DATA.nearbyOffers;
 export const getComments = ({ [StoreSlice.SiteData]: SITE_DATA }: State): Comment[] => SITE_DATA.comments;
+```
+
+`src/store/site-process/selectors.ts`
+
+```ts
 import { StoreSlice } from '../../const';
 import type { State } from '../../types/state';
 import type { City, SortName } from '../../types/types';
 
 export const getCity = ({ [StoreSlice.SiteProcess]: SITE_PROCESS }: State): City => SITE_PROCESS.city;
 export const getSorting = ({ [StoreSlice.SiteProcess]: SITE_PROCESS }: State): SortName => SITE_PROCESS.sorting;
+```
+
+`src/store/user-process/selectors.ts`
+
+```ts
 import { AuthorizationStatus, StoreSlice } from '../../const';
 import type { State } from '../../types/state';
 import type { User } from '../../types/types';
 
 export const getAuthorizationStatus = ({ [StoreSlice.UserProcess]: USER_PROCESS }: State): AuthorizationStatus => USER_PROCESS.authorizationStatus;
 export const getUser = ({ [StoreSlice.UserProcess]: USER_PROCESS }: State): User['email'] => USER_PROCESS.user;
-Теперь обновим все наши компоненты, передав нужные селекторы в useAppSelector, например:
+```
 
+Теперь обновим все наши компоненты, передав нужные селекторы в `useAppSelector`, например:
+
+`src/components/header/header.tsx`
+
+```tsx
 import { Link } from 'react-router-dom';
 
 import { AppRoute, AuthorizationStatus } from '../../const';
@@ -265,9 +381,14 @@ const Header = () => {
     </header>
   );
 };
-Займёмся оптимизацией
-Первое о чём можно позаботиться — это сложные селекторы, у нас есть один такой, который фильтрует данные по городам, а затем сортирует. Этот селектор будет выполняться на каждом изменении store, однако его можно мемоизировать при помощи функции createSelector:
+```
 
+Займёмся оптимизацией
+Первое о чём можно позаботиться — это сложные селекторы, у нас есть один такой, который фильтрует данные по городам, а затем сортирует. Этот селектор будет выполняться на каждом изменении store, однако его можно мемоизировать при помощи функции `createSelector`:
+
+`src/store/site-data/selectors.ts`
+
+```ts
 import { createSelector } from '@reduxjs/toolkit';
 
 import type { State } from '../../types/state';
@@ -281,13 +402,18 @@ export const selectOffers = createSelector(
   [getOffers, getCity, getSorting],
   (offers, city, sorting) => offers.filter((offer) => offer.city.name === city.name).sort(Comprator[sorting])
 );
-Второе, о чем следует подумать — ререндеринг множественных элементов, например, в компоненте Header — при выборе нового города перерисовывается весь список, хотя по логике должно перерисовываться только два пункта — новый активный и тот, что был активным до этого. Сделать это мы можем при помощи React.memo — HOC функции, в которую будет оборачиваться наш компонент. При совпадении новых props к старым компонент перестанет ререндриться. Рассмотрим, какие props есть у компонента элемента списка City:
+```
 
-name — строка
-isActive — булево значение
-onClick — функция callback
-Поскольку memo сравнивает значения shallow (по ссылке), нужно убедиться, чтобы ссылка на onClick не менялась между рендерами. В этом нам поможет хук useCallback:
+Второе, о чем следует подумать — ререндеринг множественных элементов, например, в компоненте Header — при выборе нового города перерисовывается весь список, хотя по логике должно перерисовываться только два пункта — новый активный и тот, что был активным до этого. Сделать это мы можем при помощи React.memo — HOC функции, в которую будет оборачиваться наш компонент. При совпадении новых `props` к старым компонент перестанет ререндриться. Рассмотрим, какие `props` есть у компонента элемента списка City:
 
+- name — строка
+- isActive — булево значение
+- `onClick` — функция callback
+Поскольку memo сравнивает значения shallow (по ссылке), нужно убедиться, чтобы ссылка на `onClick` не менялась между рендерами. В этом нам поможет хук `useCallback`:
+
+`src/components/cities-list/cities-list.tsx`
+
+```tsx
 import { useCallback } from 'react';
 
 import type { CityName } from '../../types/types';
@@ -313,6 +439,8 @@ const CitiesList = (): JSX.Element => {
     </ul>
   );
 };
+```
+
 Убедимся, что элементы списка теперь не перерендриваются лишний раз, а store разделён на несколько слайсов:
 
 ### 8.10. Оптимизируй это (Часть 2)
@@ -324,8 +452,9 @@ six-cities
 
 В первой части этого задания необходимо создать дополнительный компонент. Он должен рендериться на главной странице, если сервер не вернул предложения по аренде. А во второй части задания реализовать функцию добавления понравившегося предложения по аренде в избранное.
 
-Задача
-Создайте новый компонент. Компонент рендерится на главной странице в случае отсутствия предложений по аренде. Разметку для компонента вы можете найти в файле main-empty.html.
+#### Задача
+
+Создайте новый компонент. Компонент рендерится на главной странице в случае отсутствия предложений по аренде. Разметку для компонента вы можете найти в файле `main-empty.html`.
 
 Реализуйте функцию добавления понравившегося объявления в избранное. Клик по кнопке «Избранное» отправляет серверу запрос на добавление предложения по аренде в избранное. При успешном выполнении операции меняется состояние кнопки «Добавить в избранное» и актуализируется количество объявлений в избранном (отображается в шапке, рядом с email авторизованного пользователя).
 
@@ -341,9 +470,13 @@ six-cities
 
 В этом задании мы доработаем работы с избранными предложениями.
 
-Создаём заглушку, если не пришло ни одного предложения
+#### Создаём заглушку, если не пришло ни одного предложения
+
 Могут быть такие ситуации, что сервер ничего не прислал или пользователь выбрал такие фильтры, что по ним ничего не нашлось. Нужно предусмотреть такой случай, добавив компонент CardListEmpty:
 
+`src/components/card-list-empty/card-list-empty.tsx`
+
+```tsx
 import { CityName } from '../../types/types';
 
 type CardListEmptyProps = {
@@ -358,8 +491,13 @@ const CardListEmpty = ({ city }: CardListEmptyProps): JSX.Element => (
     </div>
   </section>
 );
+```
+
 Подключим вновь созданный компонент, а так же доработаем старый — CardList:
 
+`src/components/card-list/card-list.tsx`
+
+```tsx
 import type { SortName } from '../../types/types';
 
 import { useState } from 'react';
@@ -395,9 +533,15 @@ const CardList = (): JSX.Element => {
     </div>
   );
 };
-Обращаемся к серверу за избранными предложениями
+```
+
+#### Обращаемся к серверу за избранными предложениями
+
 Повторяем уже известную нам схему async action → reducer → компонент (и не забываем про флаг загрузки — он поможет нам показать Spinner):
 
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -423,6 +567,11 @@ export const fetchFavoriteOffers = createAsyncThunk<Offer[], undefined, { extra:
 
     return data;
   });
+```
+
+`src/store/site-data/site-data.ts`
+
+```ts
 import { createSlice } from '@reduxjs/toolkit';
 
 import type { SiteData } from '../../types/state';
@@ -453,8 +602,18 @@ export const siteData = createSlice({
       })
     }
 });
+```
+
+`src/store/site-data/selectors.ts`
+
+```ts
 export const getIsFavoriteOffersLoading = ({ [StoreSlice.SiteData]: SITE_DATA }: State): boolean => SITE_DATA.isFavoriteOffersLoading;
 export const getFavoriteOffers = ({ [StoreSlice.SiteData]: SITE_DATA}: State): Offer[] => SITE_DATA.favoriteOffers;
+```
+
+`src/pages/favorites/favorites.tsx`
+
+```tsx
 import Card from '../../components/card/card';
 import Spinner from '../../components/spinner/spinner';
 import { useAppSelector } from '../../hooks';
@@ -544,15 +703,25 @@ const Favorites = (): JSX.Element => {
     </div>
   );
 };
+```
+
 Обратите внимание, что если зайти на страницу Favorite, то мы не увидим ожидаемого поведения — списка избранных предложений, а получим перенаправление на страницу Login.
 
-Дело в логике компонента PrivateRoute — он перенаправляет нас, если мы не залогинены, однако процесс проверки авторизации асинхронный, поэтому стоит подождать какое-то время. Добавим соответствующую логику:
+Дело в логике компонента `PrivateRoute` — он перенаправляет нас, если мы не залогинены, однако процесс проверки авторизации асинхронный, поэтому стоит подождать какое-то время. Добавим соответствующую логику:
 
+`src/const.ts`
+
+```ts
 export enum AuthorizationStatus {
   Auth = 'AUTH',
   NoAuth = 'NO_AUTH',
   Unknown = 'UNKNOWN',
 }
+```
+
+`src/components/private-route/private-route.tsx`
+
+```tsx
 import { Navigate } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { useAppSelector } from '../../hooks';
@@ -576,10 +745,21 @@ const PrivateRoute = ({ children }: PrivateRouteProps): JSX.Element => {
       : <Navigate to={AppRoute.Login} />
   );
 };
-Добавляем предложения в избранное
+```
+
+#### Добавляем предложения в избранное
+
 Теперь добавим логику добавления предложения в избранное — подготовим очередной action:
 
+`src/types/types.ts`
+
+```ts
 export type FavoriteAuth = Pick<Offer, 'id'> & { status: 1 | 0 }
+```
+
+`src/store/action.ts`
+
+```ts
 import type { History } from 'history';
 import type { AxiosInstance, AxiosError } from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
@@ -616,8 +796,13 @@ export const postFavorite = createAsyncThunk<Offer, FavoriteAuth, { extra: Extra
       return Promise.reject(error);
     }
   });
+```
+
 Обратите внимание, что если пользователь незалогинен, то его стоит перенаправлять на страницу Login. Похожий механизм мы реализовали в fetchOffer со страницей NotFound.
 
+`src/store/site-data/site-data.ts`
+
+```ts
 import { createSlice } from '@reduxjs/toolkit';
 
 import type { SiteData } from '../../types/state';
@@ -652,13 +837,18 @@ export const siteData = createSlice({
       });
   }
 });
+```
+
 Обратите внимание, что нам стоит изменить три поля:
 
-offer — изменить текущее предложение, если изменение было произведен по нему
-offers — обновить нужное предложение в списке всех объявлений
-favoriteOffers — добавить или удалить нужное предложение
+- offer — изменить текущее предложение, если изменение было произведен по нему
+- offers — обновить нужное предложение в списке всех объявлений
+- favoriteOffers — добавить или удалить нужное предложение
 Далее стоит отметить, что элемент закладки встречается сразу в нескольких местах — в компоненте карточки Card и на странице избранного, чтобы логику добавления было легче поддерживать — вынесем этот элемент в отдельный компонент Bookmark:
 
+`src/components/bookmark/bookmark.tsx`
+
+```tsx
 import { Offer } from '../../types/types';
 
 import { useAppDispatch } from '../../hooks';
@@ -694,11 +884,16 @@ const Bookmark = ({ id, isActive, place = 'place-card' }: BookmarkProps) => {
     </button>
   );
 };
-Обратите внимание, что в данном компоненте мы используем через хук только dispatch, а данные мы будем принимать через props:isActive — статус избранного и id — чтобы понимать к какому предложению относится данная закладка.
+```
+
+Обратите внимание, что в данном компоненте мы используем через хук только dispatch, а данные мы будем принимать через `props`:isActive — статус избранного и id — чтобы понимать к какому предложению относится данная закладка.
 Дополнительно можно заметить, что в компоненте Card и на странице Property компонент отличается размером и классом, поэтому будем использовать уже известный нам подход через propplace.
 
-Подключим наш компонент Bookmark в нужные места, а так же дополнительно произведем оптимизацию через memo в компоненте Card, чтобы он обновлялся только в том случае, когда флаг isFavorite сменился на противоположный:
+Подключим наш компонент Bookmark в нужные места, а так же дополнительно произведем оптимизацию через memo в компоненте Card, чтобы он обновлялся только в том случае, когда флаг `isFavorite` сменился на противоположный:
 
+`src/components/card/card.tsx`
+
+```tsx
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -781,6 +976,11 @@ const Card = ({
 };
 
 export default memo(Card, (prevProps, nextProps) => prevProps.isFavorite === nextProps.isFavorite);
+```
+
+`src/pages/property/property.tsx`
+
+```tsx
 import { useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -954,5 +1154,10 @@ const Property = (): JSX.Element | null => {
     </div>
   );
 };
+```
+
 Проверяем избранные предложения, добавление в избранное, а так же пустую страницу объявлений, а бонусом — оптимизацию Card:
 
+## Навигация
+
+[↑ Оглавление](../README.md) · [← 07 Серверные данные, вход и отзывы](07-api-and-auth.md) · [09 Автоматизированные тесты и финальные сценарии →](09-testing-and-finalization.md)

@@ -46,6 +46,5 @@
 - [Редьюсеры данных](../src/store/site-data/site-data.test.ts).
 - [Редьюсер интерфейса](../src/store/site-process/site-process.test.ts).
 - [Редьюсер пользователя](../src/store/user-process/user-process.test.ts).
-- [Хук карты](../src/hooks/useMap.test.ts).
 
-Наличие тестов подтверждено структурой репозитория. Процент покрытия и результат текущего прогона здесь не заявляются.
+[Результат проверки](getting-started.md#результат-проверки) содержит итог запуска Jest.

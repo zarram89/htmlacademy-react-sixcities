@@ -4,7 +4,7 @@
 
 ## Подготовка
 
-Установите Node.js и npm. Версия Node.js в package.json не зафиксирована; проект создан на Create React App 5.0.1. При несовместимости окружения следует подобрать подходящую для существующих зависимостей версию Node.js, не меняя код проекта.
+Установите Node.js и npm. Сборка проверена на Node.js 20.18.1 и npm 10.8.2. Эти версии позволяют воспроизвести проверку. Проект создан на Create React App 5.0.1, а обязательные версии Node.js и npm в `package.json` не заданы.
 
 ```bash
 git clone https://github.com/zarram89/htmlacademy-react-sixcities.git
